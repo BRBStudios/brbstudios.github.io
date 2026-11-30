@@ -75,6 +75,10 @@
     background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 80%22 fill=%22none%22%3E%3Cg transform=%22rotate%28-18 60 40%29%22%3E%3Cellipse cx=%2260%22 cy=%2240%22 rx=%2254%22 ry=%2217%22 stroke=%22%23E4E9D4%22 stroke-width=%222%22/%3E%3C/g%3E%3Ccircle cx=%2260%22 cy=%2240%22 r=%2215%22 fill=%22%230F1B2E%22 stroke=%22%23E4E9D4%22 stroke-width=%222.5%22/%3E%3Cg transform=%22rotate%28-18 60 40%29%22%3E%3Cpath d=%22M6 40A54 17 0 0 0 114 40%22 stroke=%22%23E4E9D4%22 stroke-width=%222%22/%3E%3Ccircle cx=%2297%22 cy=%2227.6%22 r=%225%22 fill=%22%23F2604F%22/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
   }
 
+  /* Christmas snow (Dec 1 to Dec 25) */
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+  .settings-panel fieldset + fieldset { margin-top: 16px; }
+
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
 
@@ -137,6 +141,7 @@
     font: 500 0.88rem var(--body); padding: 8px 4px; cursor: pointer;
     background: transparent; color: var(--ink); border: 0;
   }
+  .seg-2 { grid-template-columns: repeat(2, 1fr); }
   .seg button + button { border-left: 1.5px solid var(--ink); }
   .seg button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
   .seg button:focus-visible { outline: 3px solid var(--signal); outline-offset: -3px; }
@@ -385,6 +390,13 @@
           <button type="button" data-theme-choice="dark">Dark</button>
         </div>
       </fieldset>
+      <fieldset id="snow-setting" hidden>
+        <legend>Snow</legend>
+        <div class="seg seg-2">
+          <button type="button" data-snow-choice="on">On</button>
+          <button type="button" data-snow-choice="off">Off</button>
+        </div>
+      </fieldset>
       <!-- Add future settings here as more <fieldset> blocks -->
     </div>
   </details>
@@ -450,7 +462,7 @@
   <dl class="titleblock">
     <div style="display:flex;align-items:center"><dd class="big" style="margin:0">BRB Studios</dd></div>
     <div><dt>Drawn by</dt><dd>BrettRB</dd></div>
-    <div><dt>Sheet</dt><dd>1 of 1</dd></div>
+    <div><dt>Sheet</dt><dd>2 of 3</dd></div>
   </dl>
 </footer>
 
@@ -558,6 +570,102 @@
     document.addEventListener("click", function (e) { if (!menu.contains(e.target)) menu.open = false; });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.open = false; });
     apply();
+  })();
+
+  /* ---------- Christmas snow: falls from December 1 to Christmas Day ---------- */
+  (function () {
+    const today = new Date();
+    const inSeason = today.getMonth() === 11 && today.getDate() >= 1 && today.getDate() <= 25;
+    // Add ?snow to the address to preview it outside the season.
+    const preview = new URLSearchParams(location.search).has("snow");
+    if (!inSeason && !preview) return;
+
+    const setting = document.getElementById("snow-setting");
+    const buttons = setting.querySelectorAll("[data-snow-choice]");
+    setting.hidden = false;
+    let on = true;
+    try { on = localStorage.getItem("brb-snow") !== "off"; } catch (e) {}
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "snow"; canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let flakes = [], w = 0, h = 0, frame = 0;
+
+    function makeFlake(anyHeight) {
+      const r = 2 + Math.random() * 4.5;
+      return {
+        x: Math.random() * w, y: anyHeight ? Math.random() * h : -10,
+        r: r, speed: 0.25 + r * 0.09, drift: Math.random() * Math.PI * 2,
+        spin: Math.random() * Math.PI, turn: (Math.random() - 0.5) * 0.01,
+        alpha: 0.45 + Math.random() * 0.45
+      };
+    }
+    function size() {
+      const dpr = window.devicePixelRatio || 1;
+      w = innerWidth; h = innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(90, Math.max(30, w / 16)));
+      while (flakes.length < count) flakes.push(makeFlake(true));
+      flakes.length = count;
+    }
+    // Six-armed flake, drawn like a drafting symbol
+    function drawFlake(f, color) {
+      ctx.save();
+      ctx.translate(f.x, f.y); ctx.rotate(f.spin);
+      ctx.globalAlpha = f.alpha; ctx.strokeStyle = color;
+      ctx.lineWidth = f.r > 4 ? 1.2 : 1; ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a);
+        ctx.moveTo(0, 0); ctx.lineTo(c * f.r, s * f.r);
+        if (f.r > 3.5) {
+          const bx = c * f.r * 0.55, by = s * f.r * 0.55, b = f.r * 0.35;
+          ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a + 0.8) * b, by + Math.sin(a + 0.8) * b);
+          ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a - 0.8) * b, by + Math.sin(a - 0.8) * b);
+        }
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    function draw() {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const color = dark ? "#F4F7FF" : "#7E97B5";
+      ctx.clearRect(0, 0, w, h);
+      flakes.forEach(function (f) { drawFlake(f, color); });
+    }
+    function step() {
+      flakes.forEach(function (f, i) {
+        f.drift += 0.01; f.spin += f.turn;
+        f.y += f.speed; f.x += Math.sin(f.drift) * 0.35;
+        if (f.y > h + 10) flakes[i] = makeFlake(false);
+        if (f.x > w + 10) f.x = -10; else if (f.x < -10) f.x = w + 10;
+      });
+      draw();
+      frame = requestAnimationFrame(step);
+    }
+    function apply() {
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-pressed", (b.dataset.snowChoice === "on") === on ? "true" : "false");
+      });
+      cancelAnimationFrame(frame);
+      canvas.hidden = !on;
+      if (!on) return;
+      if (still) draw(); else step();
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        on = b.dataset.snowChoice === "on";
+        try { localStorage.setItem("brb-snow", on ? "on" : "off"); } catch (e) {}
+        apply();
+      });
+    });
+    // Redraw in the right colour when light/dark changes
+    new MutationObserver(function () { if (on && still) draw(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    addEventListener("resize", function () { size(); if (on && still) draw(); });
+    size(); apply();
   })();
 </script>
 </body>
