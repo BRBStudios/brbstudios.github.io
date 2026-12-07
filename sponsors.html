@@ -23,7 +23,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
   /* ---------- Tokens ---------- */
@@ -40,9 +40,8 @@
     --shadow: #16243A;
     color-scheme: light;
 
-    --display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
-    --body: "IBM Plex Sans", system-ui, sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --body: "Barlow", system-ui, sans-serif;
 
     --wrap: 1120px;
     --line: 2px solid var(--ink);
@@ -111,8 +110,8 @@
     gap: 16px; padding-top: 22px; padding-bottom: 22px;
   }
   .wordmark {
-    font-family: var(--display); font-weight: 800; font-size: 1.25rem;
-    letter-spacing: -0.01em; text-decoration: none; white-space: nowrap;
+    font-family: var(--display); font-weight: 700; font-size: 1.25rem;
+    text-decoration: none; white-space: nowrap;
   }
   .topnav { display: flex; gap: 22px; flex-wrap: wrap; font-weight: 500; font-size: 0.95rem; margin-left: auto; }
   .topnav a { text-decoration: none; border-bottom: 2px solid transparent; }
@@ -132,7 +131,6 @@
   .settings-panel {
     position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; width: 248px;
     padding: 16px; background: var(--white); border: var(--line); border-radius: 6px;
-    box-shadow: 6px 6px 0 var(--shadow);
   }
   .settings-panel fieldset { border: 0; margin: 0; padding: 0; }
   .settings-panel legend { padding: 0; margin-bottom: 10px; font-weight: 600; font-size: 0.92rem; }
@@ -153,72 +151,38 @@
     padding-top: 40px; padding-bottom: 88px;
   }
   .hero h1 {
-    font-family: var(--display); font-weight: 800;
+    font-family: var(--display); font-weight: 700;
     font-size: clamp(3rem, 6.5vw, 5rem);
-    line-height: 0.95; letter-spacing: -0.015em; margin: 0 0 24px;
+    line-height: 0.95; margin: 0 0 24px;
     overflow-wrap: anywhere;
   }
   .hero p { margin: 0 0 16px; max-width: 34em; }
-  .comment { font-family: var(--mono); font-size: 0.9rem; color: var(--ink-soft); }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
   .btn {
     display: inline-block; font: 600 1rem var(--body); text-decoration: none; cursor: pointer;
     padding: 12px 20px; border: var(--line); border-radius: 4px;
     background: var(--white); color: var(--ink);
-    box-shadow: 4px 4px 0 var(--shadow);
-    transition: transform .12s, box-shadow .12s;
+    transition: background .12s, color .12s, border-color .12s;
   }
-  .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
+  .btn:hover { background: var(--ink); color: var(--white); }
   .btn-primary { background: var(--signal-fill); color: #fff; }
-
-  /* The monitor, drawn like a dimensioned part */
-  .frame { position: relative; padding: 34px 0 0 34px; }
-  .dim { position: absolute; font-family: var(--mono); font-size: 0.78rem; color: var(--ink-soft); }
-  .dim-w {
-    top: 0; left: 34px; right: 0; height: 22px;
-    border-left: 1.5px solid var(--ink-soft); border-right: 1.5px solid var(--ink-soft);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .dim-w::before {
-    content: ""; position: absolute; left: 0; right: 0; top: 50%;
-    border-top: 1.5px solid var(--ink-soft);
-  }
-  .dim-h {
-    top: 34px; left: 0; bottom: 0; width: 22px;
-    border-top: 1.5px solid var(--ink-soft); border-bottom: 1.5px solid var(--ink-soft);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .dim-h::before {
-    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
-    border-left: 1.5px solid var(--ink-soft);
-  }
-  .dim span { position: relative; background: var(--paper); padding: 0 6px; }
-  .dim-h span { writing-mode: vertical-rl; transform: rotate(180deg); padding: 6px 0; }
+  .btn-primary:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
 
   .screen {
-    background: var(--screen); border: var(--line); border-radius: 6px;
-    box-shadow: 8px 8px 0 var(--shadow); overflow: hidden;
+    background: var(--screen); border: var(--line); border-radius: 6px; overflow: hidden;
   }
   .screen iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
-  .player .nowplaying {
-    display: flex; align-items: baseline; gap: 10px; margin: 28px 0 0 34px; max-width: none;
-    font-size: 0.9rem; line-height: 1.4; color: var(--ink-soft);
-  }
-  .rec {
-    width: 10px; height: 10px; border-radius: 50%; background: var(--signal); flex: none;
-    animation: blink 1.6s steps(2, start) infinite;
-  }
-  @keyframes blink { to { visibility: hidden; } }
 
   /* ---------- Sections ---------- */
   .section { padding-top: 72px; padding-bottom: 72px; border-top: var(--line); }
   .section > h2 {
-    font-family: var(--display); font-weight: 800;
-    font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1; letter-spacing: -0.025em;
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1;
     margin: 0 0 12px;
   }
   .section > .lede { margin: 0 0 36px; max-width: 38em; color: var(--ink-soft); }
+  .section > h2 + ul { margin-top: 28px; }
 
   /* Channels: a parts list */
   .channels { list-style: none; margin: 0; padding: 0; border: var(--line); border-radius: 6px; background: var(--white); overflow: hidden; }
@@ -231,53 +195,48 @@
   .channels a:hover { background: var(--ink); color: var(--white); }
   .channels a:hover .handle { color: var(--white); }
   .channels a:hover .what { color: var(--white); opacity: 0.8; }
-  .role { font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.015em; }
-  .handle { font-family: var(--mono); font-weight: 500; color: var(--signal); overflow-wrap: anywhere; }
+  .role { font-family: var(--display); font-weight: 700; font-size: 1.5rem; }
+  .handle { font-family: var(--body); font-weight: 500; color: var(--signal); overflow-wrap: anywhere; }
   .what { color: var(--ink-soft); font-size: 0.98rem; }
   .go { font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
 
-  /* Socials */
-  .socials { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  .socials a {
-    display: block; padding: 18px 20px; text-decoration: none;
-    background: var(--white); border: var(--line); border-radius: 4px;
-    box-shadow: 4px 4px 0 var(--shadow);
-    transition: transform .12s, box-shadow .12s;
-  }
-  .socials a:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--signal); }
-  .socials .name { display: block; font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.01em; }
-  .socials .handle { font-size: 0.9rem; }
+  /* Socials: a plain ruled list */
+  .socials { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; border-top: var(--line); }
+  .socials li { border-bottom: 1.5px solid var(--grid-major); }
+  .socials a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 2px; text-decoration: none; }
+  .socials a:hover .name { color: var(--signal); }
+  .socials .name { font-family: var(--display); font-weight: 700; font-size: 1.35rem; }
+  .socials .handle { font-size: 0.92rem; color: var(--ink-soft); text-align: right; }
 
   /* Instagram */
   .insta { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .insta a {
     display: block; height: 100%; text-decoration: none;
     background: var(--white); border: var(--line); border-radius: 4px; overflow: hidden;
-    box-shadow: 4px 4px 0 var(--shadow);
-    transition: transform .12s, box-shadow .12s;
+    transition: background .12s, color .12s, border-color .12s;
   }
-  .insta a:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--signal); }
+  .insta a:hover { border-color: var(--signal); }
   .insta img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-bottom: var(--line); background: var(--grid-minor); }
   .insta .meta { padding: 14px 16px 16px; }
-  .insta time { display: block; font-family: var(--mono); font-size: 0.82rem; color: var(--signal); margin-bottom: 6px; }
+  .insta time { display: block; font-family: var(--body); font-size: 0.82rem; color: var(--signal); margin-bottom: 6px; }
   .insta .cap { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--ink-soft); }
   .insta-more { margin: 28px 0 0; }
 
   /* Sponsors */
   .sponsor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
   .sponsor h2 {
-    font-family: var(--display); font-weight: 800;
-    font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1; letter-spacing: -0.025em; margin: 0 0 16px;
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1; margin: 0 0 16px;
   }
   .sponsor p { margin: 0 0 16px; max-width: 30em; }
-  .mail { font-family: var(--mono); font-weight: 500; overflow-wrap: anywhere; }
+  .mail { font-family: var(--body); font-weight: 500; overflow-wrap: anywhere; }
   .copy {
     font: 500 0.85rem var(--body); margin-left: 8px; padding: 4px 10px; cursor: pointer;
     background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 4px;
   }
   .copy:hover { background: var(--ink); color: var(--white); }
 
-  form { background: var(--white); border: var(--line); border-radius: 6px; box-shadow: 8px 8px 0 var(--shadow); padding: 28px; }
+  form { background: var(--white); border: var(--line); border-radius: 6px; padding: 28px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .field { margin-bottom: 18px; }
   label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
@@ -298,8 +257,8 @@
   .titleblock div { padding: 10px 14px; }
   .titleblock div + div { border-left: var(--line); }
   .titleblock dt { font-size: 0.75rem; color: var(--ink-soft); }
-  .titleblock dd { margin: 2px 0 0; font-family: var(--mono); font-weight: 500; }
-  .titleblock .big { font-family: var(--display); font-weight: 800; font-size: 1.25rem; }
+  .titleblock dd { margin: 2px 0 0; font-family: var(--body); font-weight: 500; }
+  .titleblock .big { font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
   dl { margin: 0; }
 
   /* ---------- Small screens ---------- */
@@ -320,16 +279,11 @@
     .topbar { flex-wrap: wrap; }
     .topnav { gap: 18px; font-size: 0.92rem; order: 3; width: 100%; margin-left: 0; }
     .settings { margin-left: auto; }
-    .frame { padding: 0; }
-    .player .nowplaying { margin-left: 0; }
-    .dim { display: none; }
-    .screen { box-shadow: 5px 5px 0 var(--shadow); }
     .socials, .row, .insta { grid-template-columns: minmax(0, 1fr); }
-    form { padding: 20px; box-shadow: 5px 5px 0 var(--shadow); }
+    form { padding: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .rec { animation: none; }
     .btn, .socials a, .channels a { transition: none; }
   }
 
@@ -337,22 +291,21 @@
   .topnav a[aria-current="page"] { border-bottom-color: var(--signal); }
   .page-head { padding-top: 40px; padding-bottom: 48px; }
   .page-head h1 {
-    font-family: var(--display); font-weight: 800;
-    font-size: clamp(3rem, 6.5vw, 5rem); line-height: 0.95; letter-spacing: -0.015em; margin: 0 0 16px;
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(3rem, 6.5vw, 5rem); line-height: 0.95; margin: 0 0 16px;
   }
   .page-head p { margin: 0; max-width: 36em; color: var(--ink-soft); }
 
   .stats {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    border: var(--line); border-radius: 6px; background: var(--white); overflow: hidden;
-    box-shadow: 8px 8px 0 var(--shadow); margin: 0;
+    border: var(--line); border-radius: 6px; background: var(--white); overflow: hidden; margin: 0;
   }
   .stat { padding: 22px 24px; border-left: var(--line); margin-left: -2px; }
   .stat[hidden] { display: none; }
   .stat dt { font-size: 0.92rem; font-weight: 600; color: var(--ink-soft); }
   .stat dd {
-    margin: 4px 0 0; font-family: var(--display); font-weight: 800;
-    font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1; letter-spacing: -0.02em;
+    margin: 4px 0 0; font-family: var(--display); font-weight: 700;
+    font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .stat-total { background: var(--ink); color: var(--white); }
@@ -362,7 +315,6 @@
   .stats-wrap[hidden] { display: none; }
   @media (max-width: 520px) {
     .stat { border-left: 0; margin-left: 0; border-top: var(--line); margin-top: -2px; }
-    .stats { box-shadow: 5px 5px 0 var(--shadow); }
   }
 </style>
 </head>
@@ -405,7 +357,7 @@
 <main>
   <section class="wrap page-head">
     <h1>Work with BrettRB</h1>
-    <p>Gaming videos, streams and vlogs from an engineering student, posted daily on YouTube. Here's who's watching and how to reach me.</p>
+    <p>Want to sponsor a video or work together on something? Here are my current numbers and how to reach me.</p>
   </section>
 
   <section class="wrap stats-wrap" id="stats" hidden>
@@ -415,7 +367,7 @@
       <div class="stat" id="stat-ytviews" hidden><dt>YouTube channel views</dt><dd id="num-ytviews"></dd></div>
       <div class="stat" id="stat-ig" hidden><dt>Instagram followers</dt><dd id="num-ig"></dd></div>
     </dl>
-    <p class="stats-note">These numbers update automatically from YouTube and Instagram.</p>
+    <p class="stats-note">Pulled live from YouTube and Instagram.</p>
   </section>
 
   <!-- Sponsors -->
@@ -423,7 +375,7 @@
     <div class="sponsor">
       <div>
         <h2>Sponsor a video</h2>
-        <p>Have a game, product or tool that fits the channel? Tell me what you have in mind and I'll get back to you.</p>
+        <p>Got a game, product or tool that fits the channel? Send me the details and I'll get back to you.</p>
         <p>
           <a class="mail" href="mailto:brettrbbusiness@gmail.com">brettrbbusiness@gmail.com</a>
           <button class="copy" type="button" id="copy">Copy</button>
@@ -450,7 +402,7 @@
           <textarea id="message" name="message" required></textarea>
         </div>
         <button class="btn btn-primary" type="submit">Open email draft</button>
-        <p class="form-note" style="margin-top:30px">This opens a ready-to-send draft in your email app. Nothing is sent until you press send there.</p>
+        <p class="form-note" style="margin-top:30px">This opens a draft in your email app. Nothing sends until you hit send.</p>
         <p class="form-status" id="status" role="status"></p>
       </form>
     </div>
