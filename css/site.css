@@ -187,6 +187,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 @keyframes blink { to { visibility: hidden; } }
 
+/* ---------- Live banner (home page, only while streaming) ---------- */
+.live { padding-top: 8px; }
+.live[hidden] { display: none; }
+.live-bar {
+  display: flex; align-items: center; gap: 14px; padding: 14px 20px; text-decoration: none;
+  background: var(--white); border: var(--line); border-radius: 6px;
+  box-shadow: 4px 4px 0 var(--shadow);
+  transition: transform .12s, box-shadow .12s;
+}
+.live-bar:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--signal); }
+.live-text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.live-text b { color: var(--signal); font-weight: 600; }
+#live-what { color: var(--ink-soft); overflow-wrap: anywhere; }
+.live-go { font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
+@media (max-width: 520px) { .live-go { display: none; } }
+
 /* ---------- Sections ---------- */
 .section { padding-top: 72px; padding-bottom: 72px; border-top: var(--line); }
 .section > h2 {

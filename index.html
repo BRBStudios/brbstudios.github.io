@@ -18,6 +18,13 @@
 <meta property="og:title" content="BRB Studios | BrettRB">
 <meta property="og:description" content="Gaming videos, streams, clips and vlogs from an engineering student who also writes code.">
 <meta property="og:type" content="website">
+<!-- Link previews (Discord, X, iMessage...). Update these addresses if the site moves to a custom domain. -->
+<meta property="og:url" content="https://brbstudios.github.io/">
+<meta property="og:image" content="https://brbstudios.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BrettRB: gaming videos, streams, clips and vlogs">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="favicon.png?v=2">
 
@@ -64,6 +71,15 @@
 </header>
 
 <main id="top">
+
+  <!-- Live banner: only appears while streaming on Twitch. Add ?live=channelname to the address to preview it with another channel. -->
+  <section class="wrap live" id="live" hidden>
+    <a class="live-bar" id="live-link" href="https://www.twitch.tv/brettrb04" target="_blank" rel="noopener">
+      <span class="rec" aria-hidden="true"></span>
+      <span class="live-text"><b>Live now on Twitch</b><span id="live-what"></span></span>
+      <span class="live-go">Watch the stream</span>
+    </a>
+  </section>
 
   <!-- Hero: intro + autoplaying video -->
   <section class="wrap hero">
@@ -247,6 +263,38 @@
     const order = latest ? [latest].concat(featured.filter(function (id) { return id !== latest; })) : featured;
     showVideos(order.length ? order : [FALLBACK_VIDEO_ID]);
   });
+
+  /* ---------- Live banner: shows while streaming on Twitch (from decapi.me) ---------- */
+  (function () {
+    // ?live=channelname previews the banner with a channel that's live right now.
+    const user = new URLSearchParams(location.search).get("live") || TWITCH_USERNAME;
+    const banner = document.getElementById("live");
+    document.getElementById("live-link").href = "https://www.twitch.tv/" + encodeURIComponent(user);
+
+    function get(what) {
+      return fetch("https://decapi.me/twitch/" + what + "/" + encodeURIComponent(user), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .catch(function () { return ""; });
+    }
+    // Error replies ("User not found", "is offline", ...) are never shown.
+    function clean(text) { return text && !/not found|offline|error/i.test(text) ? text.trim() : ""; }
+
+    function check() {
+      get("uptime").then(function (uptime) {
+        // Live replies are an uptime like "1 hour, 52 minutes"
+        const live = /\d/.test(uptime) && clean(uptime) !== "";
+        banner.hidden = !live;
+        if (!live) return;
+        Promise.all([get("title"), get("game")]).then(function (r) {
+          const title = clean(r[0]), game = clean(r[1]);
+          document.getElementById("live-what").textContent =
+            [title, game ? "Playing " + game : ""].filter(Boolean).join(" · ");
+        });
+      });
+    }
+    check();
+    setInterval(check, 2 * 60 * 1000);   // check again every 2 minutes
+  })();
 
   /* ---------- Instagram posts (from Behold) ---------- */
   const INSTAGRAM_POST_COUNT = 3;

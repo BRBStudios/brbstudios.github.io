@@ -6,6 +6,8 @@
 const YOUTUBE_API_KEY = "AIzaSyBYs0PzPfaGaTWhGdtZ2HECPbcTz6_G7pg";
 const YOUTUBE_CHANNEL_ID = "UCkdfyncbicFx46esHVquq9w";   // @BrettRB main channel
 const INSTAGRAM_FEED_URL = "https://feeds.behold.so/jq90YEpsYm4bdqMCu7Df";
+// Twitch username: the home page shows a "Live now" banner while this channel is streaming.
+const TWITCH_USERNAME = "brettrb04";
 
 /* ---------- Settings menu: light / dark / system ---------- */
 (function () {
