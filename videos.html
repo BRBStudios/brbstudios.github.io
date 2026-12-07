@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Pick the theme before the page paints: saved choice first, otherwise the device setting.
+  (function () {
+    var choice = "system";
+    try { choice = localStorage.getItem("brb-theme") || "system"; } catch (e) {}
+    var dark = choice === "dark" ||
+      (choice !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  })();
+</script>
+<title>Recent videos | BRB Studios</title>
+<meta name="description" content="The newest uploads from the BrettRB main channel.">
+<meta property="og:title" content="Recent videos | BrettRB">
+<meta property="og:description" content="The newest uploads from the BrettRB main channel.">
+<meta property="og:type" content="website">
+<!-- Link previews (Discord, X, iMessage...). Update these addresses if the site moves to a custom domain. -->
+<meta property="og:url" content="https://brbstudios.github.io/videos.html">
+<meta property="og:image" content="https://brbstudios.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BrettRB: gaming videos, streams, clips and vlogs">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="favicon.png?v=2">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/site.css">
+</head>
+
+<body>
+
+<header class="wrap topbar">
+  <a class="wordmark" href="index.html">BRB Studios</a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="videos.html" aria-current="page">Videos</a>
+    <a href="index.html#channels">Channels</a>
+    <a href="index.html#socials">Socials</a>
+    <a href="sponsors.html">Sponsors</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+  <details class="settings" id="settings">
+    <summary aria-label="Settings" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </summary>
+    <div class="settings-panel">
+      <fieldset>
+        <legend>Appearance</legend>
+        <div class="seg">
+          <button type="button" data-theme-choice="system">System</button>
+          <button type="button" data-theme-choice="light">Light</button>
+          <button type="button" data-theme-choice="dark">Dark</button>
+        </div>
+      </fieldset>
+      <fieldset id="snow-setting" hidden>
+        <legend>Snow</legend>
+        <div class="seg seg-2">
+          <button type="button" data-snow-choice="on">On</button>
+          <button type="button" data-snow-choice="off">Off</button>
+        </div>
+      </fieldset>
+      <!-- Add future settings here as more <fieldset> blocks -->
+    </div>
+  </details>
+</header>
+
+<main id="top">
+
+  <!-- Newest upload: plays automatically, then carries on through the next ones -->
+  <section class="wrap hero">
+    <div>
+      <h1>Recent videos</h1>
+      <p>The newest upload from the main channel is playing. The next few are below, and there's a new one almost every day.</p>
+      <p class="comment" id="latest-date">// newest upload</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://www.youtube.com/@BrettRB?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
+        <a class="btn" href="https://www.youtube.com/@BrettRB/videos" target="_blank" rel="noopener">See all videos</a>
+      </div>
+    </div>
+
+    <div class="player">
+      <div class="frame">
+      <div class="dim dim-w" aria-hidden="true"><span>16</span></div>
+      <div class="dim dim-h" aria-hidden="true"><span>9</span></div>
+      <div class="screen">
+        <iframe id="latest"
+          title="Newest video from the BrettRB main channel"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen></iframe>
+      </div>
+      </div>
+      <p class="nowplaying" style="margin-top:32px"><span class="rec" aria-hidden="true"></span><span id="latest-title">Newest video from the main channel. It starts muted, so unmute in the player for sound.</span></p>
+    </div>
+  </section>
+
+  <!-- The next most recent uploads: filled in from YouTube; stays hidden if they can't load -->
+  <section class="wrap section" id="videos" hidden>
+    <h2>More recent uploads</h2>
+    <p class="lede">Up next after the one playing above.</p>
+    <ul class="videos" id="video-list"></ul>
+    <p class="videos-more"><a class="btn" href="https://www.youtube.com/@BrettRB/videos" target="_blank" rel="noopener">See all videos on YouTube</a></p>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <dl class="titleblock">
+    <div style="display:flex;align-items:center"><dd class="big" style="margin:0">BRB Studios</dd></div>
+    <div><dt>Drawn by</dt><dd>BrettRB</dd></div>
+    <div><dt>Sheet</dt><dd>2 of 4</dd></div>
+  </dl>
+</footer>
+
+<script src="js/site.js"></script>
+<script>
+  /* ---------- Settings ---------- */
+
+  // Uploads this short or shorter are skipped, so Shorts don't show up.
+  const MIN_VIDEO_SECONDS = 180;
+  // How many uploads are listed under the player (after the one playing).
+  const MORE_VIDEO_COUNT = 4;
+
+  // "PT1H2M3S" -> 3723
+  function seconds(iso) {
+    const m = (iso || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+    return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+  }
+
+  // 3723 -> "1:02:03"
+  function clock(s) {
+    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + sec : m + ":" + sec;
+  }
+
+  function shortDate(iso) {
+    return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  // The newest full-length uploads on the main channel, newest first (Shorts skipped).
+  // Each one: { id, title, published, seconds, thumb }. An empty list if YouTube can't be reached.
+  function recentUploads() {
+    if (!YOUTUBE_API_KEY) return Promise.resolve([]);
+    const api = "https://www.googleapis.com/youtube/v3/";
+    const uploads = "UU" + YOUTUBE_CHANNEL_ID.slice(2);   // the channel's uploads playlist
+    return fetch(api + "playlistItems?part=contentDetails&maxResults=25&playlistId=" + uploads + "&key=" + YOUTUBE_API_KEY)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        const ids = (data.items || []).map(function (i) { return i.contentDetails.videoId; });
+        if (!ids.length) return [];
+        return fetch(api + "videos?part=snippet,contentDetails,status&id=" + ids.join(",") + "&key=" + YOUTUBE_API_KEY)
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (vids) {
+            const byId = {};
+            (vids.items || []).forEach(function (v) {
+              const s = seconds(v.contentDetails.duration);
+              if (!v.status.embeddable || s <= MIN_VIDEO_SECONDS) return;
+              const t = v.snippet.thumbnails || {};
+              byId[v.id] = {
+                id: v.id, title: v.snippet.title, published: v.snippet.publishedAt, seconds: s,
+                thumb: (t.high || t.medium || t.default || {}).url
+              };
+            });
+            return ids.map(function (id) { return byId[id]; }).filter(Boolean);
+          });
+      })
+      .catch(function () { return []; });
+  }
+
+  // Video cards. Titles come from YouTube, so they're set as text, never as HTML.
+  function showCards(videos) {
+    if (!videos.length) return;
+    const list = document.getElementById("video-list");
+    videos.forEach(function (v) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id);
+      a.target = "_blank"; a.rel = "noopener";
+
+      const thumb = document.createElement("div"); thumb.className = "thumb";
+      const img = document.createElement("img");
+      img.src = v.thumb || ""; img.alt = ""; img.loading = "lazy"; img.width = 480; img.height = 270;
+      const len = document.createElement("span"); len.className = "len"; len.textContent = clock(v.seconds);
+      thumb.append(img, len);
+
+      const meta = document.createElement("div"); meta.className = "meta";
+      const time = document.createElement("time");
+      time.dateTime = v.published; time.textContent = shortDate(v.published);
+      const title = document.createElement("p"); title.className = "title"; title.textContent = v.title;
+      meta.append(time, title);
+
+      a.append(thumb, meta); li.append(a); list.append(li);
+    });
+    document.getElementById("videos").hidden = false;
+  }
+
+  recentUploads().then(function (recent) {
+    const player = document.getElementById("latest");
+    const opts = "autoplay=1&mute=1&playsinline=1&rel=0";
+    if (!recent.length) {
+      // YouTube's API couldn't be reached: play the channel's uploads list instead.
+      player.src = "https://www.youtube.com/embed/videoseries?list=UU" + YOUTUBE_CHANNEL_ID.slice(2) + "&" + opts;
+      return;
+    }
+    const latest = recent[0], more = recent.slice(1, 1 + MORE_VIDEO_COUNT);
+    // Plays the newest video, then carries on through the ones listed below it.
+    let src = "https://www.youtube.com/embed/" + latest.id + "?" + opts;
+    if (more.length) src += "&playlist=" + more.map(function (v) { return v.id; }).join(",");
+    player.src = src;
+
+    document.getElementById("latest-date").textContent = "// uploaded " + shortDate(latest.published);
+    document.getElementById("latest-title").textContent = "Now playing: " + latest.title + ". It starts muted, so unmute in the player for sound.";
+    showCards(more);
+  });
+</script>
+<script data-goatcounter="https://brettrb.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
