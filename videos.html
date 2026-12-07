@@ -211,8 +211,9 @@
     }
     const latest = recent[0], more = recent.slice(1, 1 + MORE_VIDEO_COUNT);
     // Plays the newest video, then carries on through the ones listed below it.
+    // The newest one has to lead the playlist too, or YouTube skips it and starts on the next one.
     let src = "https://www.youtube.com/embed/" + latest.id + "?" + opts;
-    if (more.length) src += "&playlist=" + more.map(function (v) { return v.id; }).join(",");
+    if (more.length) src += "&playlist=" + [latest].concat(more).map(function (v) { return v.id; }).join(",");
     player.src = src;
 
     document.getElementById("latest-date").textContent = "// uploaded " + shortDate(latest.published);

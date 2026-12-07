@@ -224,7 +224,8 @@
   // Plays the first video, then the rest in order, then loops.
   function showVideos(order) {
     let src = "https://www.youtube.com/embed/" + order[0] + "?autoplay=1&mute=1&playsinline=1&rel=0";
-    if (order.length > 1) src += "&loop=1&playlist=" + order.slice(1).join(",");
+    // The first video has to lead the playlist too, or YouTube skips it.
+    if (order.length > 1) src += "&loop=1&playlist=" + order.join(",");
     const player = document.getElementById("featured");
     if (player.src !== src) player.src = src;
   }
