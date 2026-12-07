@@ -40,6 +40,7 @@
 <header class="wrap topbar">
   <a class="wordmark" href="#top">BRB Studios</a>
   <nav class="topnav" aria-label="Sections">
+    <a href="#videos">Videos</a>
     <a href="#channels">Channels</a>
     <a href="#socials">Socials</a>
     <a href="sponsors.html">Sponsors</a>
@@ -108,6 +109,14 @@
       </div>
       <p class="nowplaying" style="margin-top:32px"><span class="rec" aria-hidden="true"></span>Featured video from the main channel. It starts muted, so unmute in the player for sound.</p>
     </div>
+  </section>
+
+  <!-- Recent videos: filled in from YouTube; stays hidden if they can't load -->
+  <section class="wrap section" id="videos" hidden>
+    <h2>Recent videos</h2>
+    <p class="lede">The newest uploads from the main channel.</p>
+    <ul class="videos" id="video-list"></ul>
+    <p class="videos-more"><a class="btn" href="https://www.youtube.com/@BrettRB/videos" target="_blank" rel="noopener">See all videos on YouTube</a></p>
   </section>
 
   <!-- Channels -->
@@ -193,6 +202,8 @@
   // videos listed in featured.txt (one YouTube link per line).
   // Uploads this short or shorter are skipped, so Shorts don't take the spot.
   const MIN_LATEST_SECONDS = 180;
+  // How many uploads the "Recent videos" section shows.
+  const RECENT_VIDEO_COUNT = 4;
   // This ID is only used if nothing else can be loaded.
   const FALLBACK_VIDEO_ID = "enDnooRjxOg";
 
@@ -211,27 +222,40 @@
     return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
   }
 
-  // The newest full-length upload on the main channel, or null.
-  function latestUpload() {
-    if (!YOUTUBE_API_KEY) return Promise.resolve(null);
+  // 3723 -> "1:02:03"
+  function clock(s) {
+    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + sec : m + ":" + sec;
+  }
+
+  // The newest full-length uploads on the main channel, newest first (Shorts skipped).
+  // Each one: { id, title, published, seconds, thumb }. An empty list if YouTube can't be reached.
+  function recentUploads() {
+    if (!YOUTUBE_API_KEY) return Promise.resolve([]);
     const api = "https://www.googleapis.com/youtube/v3/";
     const uploads = "UU" + YOUTUBE_CHANNEL_ID.slice(2);   // the channel's uploads playlist
-    return fetch(api + "playlistItems?part=contentDetails&maxResults=10&playlistId=" + uploads + "&key=" + YOUTUBE_API_KEY)
+    return fetch(api + "playlistItems?part=contentDetails&maxResults=15&playlistId=" + uploads + "&key=" + YOUTUBE_API_KEY)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (data) {
         const ids = (data.items || []).map(function (i) { return i.contentDetails.videoId; });
-        if (!ids.length) return null;
-        return fetch(api + "videos?part=contentDetails,status&id=" + ids.join(",") + "&key=" + YOUTUBE_API_KEY)
+        if (!ids.length) return [];
+        return fetch(api + "videos?part=snippet,contentDetails,status&id=" + ids.join(",") + "&key=" + YOUTUBE_API_KEY)
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
           .then(function (vids) {
-            const ok = {};
+            const byId = {};
             (vids.items || []).forEach(function (v) {
-              if (v.status.embeddable && seconds(v.contentDetails.duration) > MIN_LATEST_SECONDS) ok[v.id] = true;
+              const s = seconds(v.contentDetails.duration);
+              if (!v.status.embeddable || s <= MIN_LATEST_SECONDS) return;
+              const t = v.snippet.thumbnails || {};
+              byId[v.id] = {
+                id: v.id, title: v.snippet.title, published: v.snippet.publishedAt, seconds: s,
+                thumb: (t.high || t.medium || t.default || {}).url
+              };
             });
-            return ids.filter(function (id) { return ok[id]; })[0] || null;
+            return ids.map(function (id) { return byId[id]; }).filter(Boolean);
           });
       })
-      .catch(function () { return null; });
+      .catch(function () { return []; });
   }
 
   // Featured videos from featured.txt, starting from a random one.
@@ -258,10 +282,40 @@
     if (player.src !== src) player.src = src;
   }
 
-  Promise.all([latestUpload(), featuredVideos()]).then(function (r) {
-    const latest = r[0], featured = r[1];
+  // "Recent videos" cards. Titles come from YouTube, so they're set as text, never as HTML.
+  function showRecent(videos) {
+    if (!videos.length) return;
+    const list = document.getElementById("video-list");
+    videos.slice(0, RECENT_VIDEO_COUNT).forEach(function (v) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id);
+      a.target = "_blank"; a.rel = "noopener";
+
+      const thumb = document.createElement("div"); thumb.className = "thumb";
+      const img = document.createElement("img");
+      img.src = v.thumb || ""; img.alt = ""; img.loading = "lazy"; img.width = 480; img.height = 270;
+      const len = document.createElement("span"); len.className = "len"; len.textContent = clock(v.seconds);
+      thumb.append(img, len);
+
+      const meta = document.createElement("div"); meta.className = "meta";
+      const time = document.createElement("time");
+      time.dateTime = v.published;
+      time.textContent = new Date(v.published).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      const title = document.createElement("p"); title.className = "title"; title.textContent = v.title;
+      meta.append(time, title);
+
+      a.append(thumb, meta); li.append(a); list.append(li);
+    });
+    document.getElementById("videos").hidden = false;
+  }
+
+  Promise.all([recentUploads(), featuredVideos()]).then(function (r) {
+    const recent = r[0], featured = r[1];
+    const latest = recent.length ? recent[0].id : null;
     const order = latest ? [latest].concat(featured.filter(function (id) { return id !== latest; })) : featured;
     showVideos(order.length ? order : [FALLBACK_VIDEO_ID]);
+    showRecent(recent);
   });
 
   /* ---------- Live banner: shows while streaming on Twitch (from decapi.me) ---------- */

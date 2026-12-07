@@ -1,0 +1,7 @@
+# Keep every text file with LF line endings, on any computer.
+* text=auto eol=lf
+
+# Images are binary: never touch their bytes.
+*.png binary
+*.jpg binary
+*.ico binary

@@ -240,6 +240,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .socials .name { display: block; font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.01em; }
 .socials .handle { font-size: 0.9rem; }
 
+/* Recent videos */
+.videos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.videos a {
+  display: block; height: 100%; text-decoration: none;
+  background: var(--white); border: var(--line); border-radius: 4px; overflow: hidden;
+  box-shadow: 4px 4px 0 var(--shadow);
+  transition: transform .12s, box-shadow .12s;
+}
+.videos a:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--signal); }
+.videos .thumb { position: relative; border-bottom: var(--line); background: var(--screen); }
+.videos img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.videos .len {
+  position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 3px;
+  font: 500 0.78rem var(--mono); color: #fff; background: rgba(15, 26, 44, 0.85);
+}
+.videos .meta { padding: 14px 16px 16px; }
+.videos time { display: block; font-family: var(--mono); font-size: 0.82rem; color: var(--signal); margin-bottom: 6px; }
+.videos .title { margin: 0; font-weight: 600; font-size: 0.98rem; line-height: 1.35; overflow-wrap: anywhere; }
+.videos-more { margin: 28px 0 0; }
+
 /* Instagram */
 .insta { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .insta a {
@@ -303,6 +323,7 @@ dl { margin: 0; }
   .go { display: none; }
   .socials { grid-template-columns: 1fr 1fr; }
   .insta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .videos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .titleblock { grid-template-columns: 1fr 1fr; }
   .titleblock div:nth-child(1) { grid-column: 1 / -1; }
   .titleblock div:nth-child(2) { border-left: 0; }
@@ -316,13 +337,13 @@ dl { margin: 0; }
   .player .nowplaying { margin-left: 0; }
   .dim { display: none; }
   .screen { box-shadow: 5px 5px 0 var(--shadow); }
-  .socials, .row, .insta { grid-template-columns: minmax(0, 1fr); }
+  .socials, .row, .insta, .videos { grid-template-columns: minmax(0, 1fr); }
   form { padding: 20px; box-shadow: 5px 5px 0 var(--shadow); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .rec { animation: none; }
-  .btn, .socials a, .channels a { transition: none; }
+  .btn, .socials a, .channels a, .videos a { transition: none; }
 }
 
 /* ---------- FAQ page ---------- */
