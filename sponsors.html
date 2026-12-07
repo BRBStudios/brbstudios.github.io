@@ -118,8 +118,10 @@
           <label for="message">What you have in mind</label>
           <textarea id="message" name="message" required></textarea>
         </div>
-        <button class="btn btn-primary" type="submit">Open email draft</button>
-        <p class="form-note" style="margin-top:30px">This opens a ready-to-send draft in your email app. Nothing is sent until you press send there.</p>
+        <!-- Spam trap: people never see this box, bots fill it in -->
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+        <button class="btn btn-primary" type="submit" id="send">Send message</button>
+        <p class="form-note" style="margin-top:30px">Your message comes straight to my inbox, and I'll reply to the email you enter above.</p>
         <p class="form-status" id="status" role="status"></p>
       </form>
     </div>
@@ -140,6 +142,9 @@
   /* ---------- Settings ---------- */
   // The YouTube key, channel and Instagram feed are set in js/site.js.
   const SPONSOR_EMAIL = "brettrbbusiness@gmail.com";
+  // Web3Forms access key (from web3forms.com, made for SPONSOR_EMAIL). It's safe to have in the page:
+  // it can only send messages to that inbox. Leave it empty to open an email draft instead.
+  const WEB3FORMS_KEY = "";
 
   /* ---------- Live audience numbers ---------- */
   const fmt = function (n) { return Number(n).toLocaleString("en-US"); };
@@ -178,23 +183,70 @@
     if (counts[0] !== null && counts[1] !== null) show("total", counts[0] + counts[1]);
   });
 
-  /* ---------- Sponsor form: builds an email draft ---------- */
+  /* ---------- Sponsor form: sends the message through Web3Forms ---------- */
+  // Web3Forms emails each message to SPONSOR_EMAIL, with the sender's address as the reply-to.
   const form = document.getElementById("sponsor-form");
   const status = document.getElementById("status");
+  const sendBtn = document.getElementById("send");
+  const note = form.querySelector(".form-note");
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    const d = new FormData(form);
-    const subject = "Sponsorship inquiry from " + d.get("brand");
+  function draftEmail(d) {
     const body =
       "Name: " + d.get("name") + "\n" +
       "Company or brand: " + d.get("brand") + "\n" +
       "Reply to: " + d.get("email") + "\n\n" +
       d.get("message");
     window.location.href = "mailto:" + SPONSOR_EMAIL +
-      "?subject=" + encodeURIComponent(subject) +
+      "?subject=" + encodeURIComponent("Sponsorship inquiry from " + d.get("brand")) +
       "&body=" + encodeURIComponent(body);
-    status.textContent = "Email draft opened. If nothing appeared, write to " + SPONSOR_EMAIL + " directly.";
+  }
+
+  function failed() {
+    status.textContent = "";
+    status.append("The message couldn't be sent. Please email ");
+    const a = document.createElement("a");
+    a.href = "mailto:" + SPONSOR_EMAIL; a.textContent = SPONSOR_EMAIL;
+    status.append(a, " directly.");
+  }
+
+  if (!WEB3FORMS_KEY) {
+    sendBtn.textContent = "Open email draft";
+    note.textContent = "This opens a ready-to-send draft in your email app. Nothing is sent until you press send there.";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const d = new FormData(form);
+    if (!WEB3FORMS_KEY) {
+      draftEmail(d);
+      status.textContent = "Email draft opened. If nothing appeared, write to " + SPONSOR_EMAIL + " directly.";
+      return;
+    }
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending...";
+    status.textContent = "";
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: "Sponsorship inquiry from " + d.get("brand"),
+        from_name: "BRB Studios sponsor form",
+        botcheck: d.get("botcheck") ? true : "",
+        name: d.get("name"),
+        "Company or brand": d.get("brand"),
+        email: d.get("email"),
+        message: d.get("message")
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.success) throw new Error(res.message);
+        form.reset();
+        status.textContent = "Thanks! Your message was sent, and I'll get back to you soon.";
+      })
+      .catch(failed)
+      .finally(function () { sendBtn.disabled = false; sendBtn.textContent = "Send message"; });
   });
 
   /* ---------- Copy email address ---------- */

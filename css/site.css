@@ -300,6 +300,7 @@ input, textarea {
 textarea { min-height: 140px; resize: vertical; }
 form .form-note { margin: 26px 0 0; font-size: 0.88rem; color: var(--ink-soft); }
 form .form-status { margin: 12px 0 0; font-size: 0.92rem; font-weight: 500; min-height: 1.4em; }
+form .btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 
 /* ---------- Title block footer ---------- */
 footer { padding-top: 48px; padding-bottom: 56px; }
