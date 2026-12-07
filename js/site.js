@@ -39,6 +39,67 @@ const TWITCH_USERNAME = "brettrb";
   apply();
 })();
 
+/* ---------- Dark mode orbit after the page title ---------- */
+// The moon's position comes from the clock, not from when the page was opened,
+// so everyone looking at the site sees it in the same spot.
+(function () {
+  const ORBIT_HOURS = 6;   // time for one full trip around
+  // Add ?orbit to the address to watch it go round once a minute. It stays fast on
+  // every page until the tab is closed, so the moon lines up from page to page.
+  let fast = new URLSearchParams(location.search).has("orbit");
+  try {
+    if (fast) sessionStorage.setItem("brb-orbit-fast", "1");
+    else fast = sessionStorage.getItem("brb-orbit-fast") === "1";
+  } catch (e) {}
+  const period = fast ? 60 * 1000 : ORBIT_HOURS * 3600 * 1000;
+  const title = document.querySelector("main h1");
+  if (!title) return;
+
+  const tilt = 'transform="rotate(-18 60 40)"';
+  const orbit = document.createElement("span");
+  orbit.className = "orbit";
+  orbit.setAttribute("aria-hidden", "true");
+  // Back of the ring, moon (when behind), planet, front of the ring, moon (when in front)
+  orbit.innerHTML =
+    '<svg viewBox="0 0 120 80" fill="none" stroke="currentColor">' +
+      '<g ' + tilt + '><ellipse cx="60" cy="40" rx="54" ry="17" stroke-width="2"/>' +
+      '<circle class="moon" r="5" stroke="none"/></g>' +
+      '<circle class="planet" cx="60" cy="40" r="15" stroke-width="2.5"/>' +
+      '<g ' + tilt + '><path d="M6 40A54 17 0 0 0 114 40" stroke-width="2"/>' +
+      '<circle class="moon" r="5" stroke="none"/></g>' +
+    '</svg>';
+  // Sized here as well as in site.css, so a browser still holding an older
+  // site.css draws it next to the title too, not as a big picture underneath.
+  orbit.style.cssText = "width:0.95em;height:0.64em;margin-left:0.22em;vertical-align:baseline";
+  orbit.firstChild.style.cssText = "display:block;width:100%;height:100%;overflow:visible";
+
+  // Keep the orbit on the same line as the title's last word.
+  const tail = document.createElement("span");
+  tail.style.whiteSpace = "nowrap";
+  const last = title.lastChild;
+  if (last && last.nodeType === 3) {
+    const m = last.textContent.match(/^([\s\S]*?)(\S+\s*)$/);
+    if (m) { last.textContent = m[1]; tail.append(m[2].trim()); }
+  }
+  tail.append(orbit);
+  title.append(tail);
+  const moons = orbit.querySelectorAll(".moon");   // [behind, in front]
+
+  function place() {
+    const turn = (Date.now() % period) / period;
+    const a = -turn * 2 * Math.PI;                  // near side moves left to right
+    const x = 60 + 54 * Math.cos(a), y = 40 + 17 * Math.sin(a);
+    const inFront = Math.sin(a) > 0;               // lower half of the ring is the near side
+    moons.forEach(function (m, i) {
+      m.setAttribute("cx", x.toFixed(2));
+      m.setAttribute("cy", y.toFixed(2));
+      m.style.display = (i === 1) === inFront ? "" : "none";
+    });
+  }
+  place();
+  setInterval(place, period < 3600 * 1000 ? 100 : 5000);
+})();
+
 /* ---------- Christmas snow: falls from December 1 to Christmas Day ---------- */
 (function () {
   const today = new Date();
