@@ -255,7 +255,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Socials: one ruled table, cells share their lines */
 .socials {
-  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr);
   border: var(--line); border-radius: 6px; background: var(--white); overflow: hidden;
 }
 .socials li { border-right: var(--hair); border-bottom: var(--hair); margin: 0 -1px -1px 0; }
