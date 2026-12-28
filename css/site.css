@@ -347,7 +347,7 @@ dl { margin: 0; }
   .section { padding-top: 60px; padding-bottom: 60px; }
   .channels a { grid-template-columns: 1fr; gap: 4px; padding: 20px 22px; }
   .go { display: none; }
-  .socials { grid-template-columns: 1fr 1fr; }
+  .socials { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .insta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .videos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .titleblock { grid-template-columns: 1fr 1fr; }
@@ -364,7 +364,10 @@ dl { margin: 0; }
   .player .nowplaying { margin-left: 0; }
   .dim { display: none; }
   .screen { box-shadow: 6px 6px 0 var(--shadow); }
-  .socials, .row, .insta, .videos { grid-template-columns: minmax(0, 1fr); }
+  .row, .insta, .videos { grid-template-columns: minmax(0, 1fr); }
+  .socials a { padding: 14px 10px; }
+  .socials .name { font-size: 1rem; }
+  .socials .handle { font-size: 0.72rem; }
   form { padding: 22px; box-shadow: 5px 5px 0 var(--shadow); }
 }
 @media (prefers-reduced-motion: reduce) {
