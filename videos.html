@@ -20,19 +20,19 @@
 <meta property="og:type" content="website">
 <!-- Link previews (Discord, X, iMessage...). Update these addresses if the site moves to a custom domain. -->
 <meta property="og:url" content="https://brbstudios.github.io/videos.html">
-<meta property="og:image" content="https://brbstudios.github.io/og-image.png">
+<meta property="og:image" content="https://brbstudios.github.io/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="BrettRB: gaming videos, streams, clips and vlogs">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="favicon.png?v=2">
-<link rel="apple-touch-icon" href="favicon.png?v=2">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="favicon.png?v=3">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/site.css?v=4">
+<link rel="stylesheet" href="css/site.css?v=5">
 </head>
 
 <body>
@@ -119,87 +119,12 @@
   </dl>
 </footer>
 
-<script src="js/site.js?v=2"></script>
+<script src="js/site.js?v=3"></script>
 <script>
   /* ---------- Settings ---------- */
 
-  // Uploads this short or shorter are skipped, so Shorts don't show up.
-  const MIN_VIDEO_SECONDS = 180;
   // How many uploads are listed under the player (after the one playing).
   const MORE_VIDEO_COUNT = 4;
-
-  // "PT1H2M3S" -> 3723
-  function seconds(iso) {
-    const m = (iso || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-    return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
-  }
-
-  // 3723 -> "1:02:03"
-  function clock(s) {
-    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, "0");
-    return h ? h + ":" + String(m).padStart(2, "0") + ":" + sec : m + ":" + sec;
-  }
-
-  function shortDate(iso) {
-    return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  }
-
-  // The newest full-length uploads on the main channel, newest first (Shorts skipped).
-  // Each one: { id, title, published, seconds, thumb }. An empty list if YouTube can't be reached.
-  function recentUploads() {
-    if (!YOUTUBE_API_KEY) return Promise.resolve([]);
-    const api = "https://www.googleapis.com/youtube/v3/";
-    const uploads = "UU" + YOUTUBE_CHANNEL_ID.slice(2);   // the channel's uploads playlist
-    return fetch(api + "playlistItems?part=contentDetails&maxResults=25&playlistId=" + uploads + "&key=" + YOUTUBE_API_KEY)
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (data) {
-        const ids = (data.items || []).map(function (i) { return i.contentDetails.videoId; });
-        if (!ids.length) return [];
-        return fetch(api + "videos?part=snippet,contentDetails,status&id=" + ids.join(",") + "&key=" + YOUTUBE_API_KEY)
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then(function (vids) {
-            const byId = {};
-            (vids.items || []).forEach(function (v) {
-              const s = seconds(v.contentDetails.duration);
-              if (!v.status.embeddable || s <= MIN_VIDEO_SECONDS) return;
-              const t = v.snippet.thumbnails || {};
-              byId[v.id] = {
-                id: v.id, title: v.snippet.title, published: v.snippet.publishedAt, seconds: s,
-                thumb: (t.high || t.medium || t.default || {}).url
-              };
-            });
-            return ids.map(function (id) { return byId[id]; }).filter(Boolean);
-          });
-      })
-      .catch(function () { return []; });
-  }
-
-  // Video cards. Titles come from YouTube, so they're set as text, never as HTML.
-  function showCards(videos) {
-    if (!videos.length) return;
-    const list = document.getElementById("video-list");
-    videos.forEach(function (v) {
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id);
-      a.target = "_blank"; a.rel = "noopener";
-
-      const thumb = document.createElement("div"); thumb.className = "thumb";
-      const img = document.createElement("img");
-      img.src = v.thumb || ""; img.alt = ""; img.loading = "lazy"; img.width = 480; img.height = 270;
-      const len = document.createElement("span"); len.className = "len"; len.textContent = clock(v.seconds);
-      thumb.append(img, len);
-
-      const meta = document.createElement("div"); meta.className = "meta";
-      const time = document.createElement("time");
-      time.dateTime = v.published; time.textContent = shortDate(v.published);
-      const title = document.createElement("p"); title.className = "title"; title.textContent = v.title;
-      meta.append(time, title);
-
-      a.append(thumb, meta); li.append(a); list.append(li);
-    });
-    document.getElementById("videos").hidden = false;
-  }
 
   recentUploads().then(function (recent) {
     const player = document.getElementById("latest");

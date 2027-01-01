@@ -15,24 +15,24 @@
 </script>
 <title>Sponsors | BRB Studios</title>
 <meta name="description" content="Sponsor a BrettRB video: audience numbers and how to get in touch.">
-<meta property="og:title" content="BRB Studios | BrettRB">
-<meta property="og:description" content="Gaming videos, streams, clips and vlogs from an engineering student who also writes code.">
+<meta property="og:title" content="Work with BrettRB | Sponsors">
+<meta property="og:description" content="Sponsor a BrettRB video: audience numbers and how to get in touch.">
 <meta property="og:type" content="website">
 <!-- Link previews (Discord, X, iMessage...). Update these addresses if the site moves to a custom domain. -->
 <meta property="og:url" content="https://brbstudios.github.io/sponsors.html">
-<meta property="og:image" content="https://brbstudios.github.io/og-image.png">
+<meta property="og:image" content="https://brbstudios.github.io/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="BrettRB: gaming videos, streams, clips and vlogs">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="favicon.png?v=2">
-<link rel="apple-touch-icon" href="favicon.png?v=2">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="favicon.png?v=3">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/site.css?v=4">
+<link rel="stylesheet" href="css/site.css?v=5">
 </head>
 
 <body>
@@ -79,12 +79,23 @@
 
   <section class="wrap stats-wrap" id="stats" hidden>
     <dl class="stats">
-      <div class="stat stat-total" id="stat-total" hidden><dt>Combined audience</dt><dd id="num-total"></dd></div>
+      <div class="stat stat-lead" id="stat-ytviews" hidden><dt>YouTube channel views</dt><dd id="num-ytviews"></dd></div>
+      <div class="stat" id="stat-ytvideos" hidden><dt>Videos published</dt><dd id="num-ytvideos"></dd></div>
       <div class="stat" id="stat-yt" hidden><dt>YouTube subscribers</dt><dd id="num-yt"></dd></div>
-      <div class="stat" id="stat-ytviews" hidden><dt>YouTube channel views</dt><dd id="num-ytviews"></dd></div>
       <div class="stat" id="stat-ig" hidden><dt>Instagram followers</dt><dd id="num-ig"></dd></div>
     </dl>
     <p class="stats-note">These numbers update automatically from YouTube and Instagram.</p>
+  </section>
+
+  <!-- What a sponsor can book -->
+  <section class="wrap section" id="options">
+    <h2>What you can sponsor</h2>
+    <p class="lede">Three ways to work together. If you have something else in mind, ask.</p>
+    <dl class="faq-list options">
+      <div class="faq-item"><dt>A mention</dt><dd>A short spot for your product inside one of my regular videos.</dd></div>
+      <div class="faq-item"><dt>A dedicated video</dt><dd>A full video on the main channel about your game, product or tool.</dd></div>
+      <div class="faq-item"><dt>A stream segment</dt><dd>Time during a live Twitch stream to play it or show it off.</dd></div>
+    </dl>
   </section>
 
   <!-- Sponsors -->
@@ -137,7 +148,7 @@
   </dl>
 </footer>
 
-<script src="js/site.js?v=2"></script>
+<script src="js/site.js?v=3"></script>
 <script>
   /* ---------- Settings ---------- */
   // The YouTube key, channel and Instagram feed are set in js/site.js.
@@ -154,34 +165,26 @@
     document.getElementById("stats").hidden = false;
   }
 
-  const youtube = YOUTUBE_API_KEY
-    ? fetch("https://www.googleapis.com/youtube/v3/channels?part=statistics&id=" +
+  if (YOUTUBE_API_KEY) {
+    fetch("https://www.googleapis.com/youtube/v3/channels?part=statistics&id=" +
             YOUTUBE_CHANNEL_ID + "&key=" + YOUTUBE_API_KEY)
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (data) {
           const st = data.items && data.items[0] && data.items[0].statistics;
-          if (!st) return null;
+          if (!st) return;
           if (st.viewCount) show("ytviews", st.viewCount);
-          if (st.hiddenSubscriberCount || !st.subscriberCount) return null;
-          show("yt", st.subscriberCount);
-          return Number(st.subscriberCount);
+          if (st.videoCount) show("ytvideos", st.videoCount);
+          if (!st.hiddenSubscriberCount && st.subscriberCount) show("yt", st.subscriberCount);
         })
-        .catch(function () { return null; })
-    : Promise.resolve(null);
+        .catch(function () { /* numbers stay hidden */ });
+  }
 
-  const instagram = fetch(INSTAGRAM_FEED_URL)
+  fetch(INSTAGRAM_FEED_URL)
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (feed) {
-      if (typeof feed.followersCount !== "number") return null;
-      show("ig", feed.followersCount);
-      return feed.followersCount;
+      if (typeof feed.followersCount === "number") show("ig", feed.followersCount);
     })
-    .catch(function () { return null; });
-
-  // The combined number only appears when both counts loaded.
-  Promise.all([youtube, instagram]).then(function (counts) {
-    if (counts[0] !== null && counts[1] !== null) show("total", counts[0] + counts[1]);
-  });
+    .catch(function () { /* number stays hidden */ });
 
   /* ---------- Sponsor form: sends the message through Web3Forms ---------- */
   // Web3Forms emails each message to SPONSOR_EMAIL, with the sender's address as the reply-to.

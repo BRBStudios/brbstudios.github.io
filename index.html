@@ -21,19 +21,19 @@
 <meta property="og:type" content="website">
 <!-- Link previews (Discord, X, iMessage...). Update these addresses if the site moves to a custom domain. -->
 <meta property="og:url" content="https://brbstudios.github.io/">
-<meta property="og:image" content="https://brbstudios.github.io/og-image.png">
+<meta property="og:image" content="https://brbstudios.github.io/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="BrettRB: gaming videos, streams, clips and vlogs">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="favicon.png?v=2">
-<link rel="apple-touch-icon" href="favicon.png?v=2">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="favicon.png?v=3">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/site.css?v=4">
+<link rel="stylesheet" href="css/site.css?v=5">
 </head>
 
 <body>
@@ -112,6 +112,28 @@
     </div>
   </section>
 
+  <!-- Newest uploads: filled in from YouTube; stays hidden if they can't load -->
+  <section class="wrap section" id="videos" hidden>
+    <h2>Latest videos</h2>
+    <p class="lede">The newest uploads from the main channel.</p>
+    <ul class="videos" id="video-list"></ul>
+    <p class="videos-more"><a class="btn" href="videos.html">See more recent videos</a></p>
+  </section>
+
+  <!-- New Instagram post: only appears for a week after posting. -->
+  <section class="wrap section" id="instagram" hidden>
+    <h2>New on Instagram</h2>
+    <p class="lede">Just posted to @brettrb04.</p>
+    <a class="insta" id="insta-link" href="https://www.instagram.com/brettrb04/" target="_blank" rel="noopener">
+      <img id="insta-img" alt="" width="700" height="700">
+      <span class="meta">
+        <time id="insta-date"></time>
+        <span class="cap" id="insta-cap"></span>
+        <span class="go">View on Instagram</span>
+      </span>
+    </a>
+  </section>
+
   <!-- Channels -->
   <section class="wrap section" id="channels">
     <h2>Four channels, one Brett</h2>
@@ -166,17 +188,9 @@
       <li><a href="https://discord.gg/6S4Mvb6u7n" target="_blank" rel="noopener"><span class="name">Discord</span><span class="handle">Join the server</span></a></li>
       <li><a href="https://steamcommunity.com/id/BrettRB/" target="_blank" rel="noopener"><span class="name">Steam</span><span class="handle">BrettRB</span></a></li>
       <li><a href="https://github.com/BrettRB" target="_blank" rel="noopener"><span class="name">GitHub</span><span class="handle">BrettRB</span></a></li>
-      <li><a href="https://www.goodreads.com/user/show/207415153-brett-brittain" target="_blank" rel="noopener"><span class="name">Goodreads</span><span class="handle">Brett Brittain</span></a></li>
+      <li><a href="https://www.goodreads.com/user/show/207415153" target="_blank" rel="noopener"><span class="name">Goodreads</span><span class="handle">My bookshelf</span></a></li>
       <li><a href="https://letterboxd.com/BrettRB/" target="_blank" rel="noopener"><span class="name">Letterboxd</span><span class="handle">BrettRB</span></a></li>
     </ul>
-  </section>
-
-  <!-- Instagram -->
-  <section class="wrap section" id="instagram" hidden>
-    <h2>Latest on Instagram</h2>
-    <p class="lede">The three newest posts from @brettrb04.</p>
-    <ul class="insta" id="insta-posts"></ul>
-    <p class="insta-more"><a class="btn" href="https://www.instagram.com/brettrb04/" target="_blank" rel="noopener">See more on Instagram</a></p>
   </section>
 
 </main>
@@ -189,7 +203,7 @@
   </dl>
 </footer>
 
-<script src="js/site.js?v=2"></script>
+<script src="js/site.js?v=3"></script>
 <script>
   /* ---------- Settings ---------- */
 
@@ -236,6 +250,47 @@
     showVideos(order.length ? order : [FALLBACK_VIDEO_ID]);
   });
 
+  /* ---------- Latest videos: the newest uploads, under the player ---------- */
+  recentUploads().then(function (recent) { showCards(recent.slice(0, 4)); });
+
+  /* ---------- New Instagram post (from Behold): shows for a week, then goes away ---------- */
+  (function () {
+    const SHOW_DAYS = 7;
+
+    function shortCaption(text, max) {
+      const first = (text || "").trim().split(/\n/)[0].trim();
+      if (first.length <= max) return first;
+      const cut = first.lastIndexOf(" ", max);
+      return first.slice(0, cut > 0 ? cut : max).replace(/[\s,.;:]+$/, "") + "\u2026";
+    }
+    // "+0000" -> "+00:00", which every browser can read
+    function postedAt(p) { return new Date((p.timestamp || "").replace(/([+-]\d\d)(\d\d)$/, "$1:$2")); }
+
+    fetch(INSTAGRAM_FEED_URL)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (feed) {
+        // Newest by date, so an old pinned post can't take its place.
+        const post = (feed.posts || [])
+          .filter(function (p) { return p.sizes && p.sizes.medium && !isNaN(postedAt(p)); })
+          .sort(function (a, b) { return postedAt(b) - postedAt(a); })[0];
+        if (!post) return;
+        const date = postedAt(post);
+        if (Date.now() - date > SHOW_DAYS * 24 * 3600 * 1000) return;
+
+        const cap = shortCaption(post.prunedCaption || post.caption, 220);
+        const img = document.getElementById("insta-img");
+        img.src = post.sizes.medium.mediaUrl;
+        img.alt = cap ? "" : "Instagram post";   // the caption next to it already describes it
+        document.getElementById("insta-link").href = post.permalink;
+        document.getElementById("insta-cap").textContent = cap;
+        const time = document.getElementById("insta-date");
+        time.dateTime = date.toISOString();
+        time.textContent = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        document.getElementById("instagram").hidden = false;
+      })
+      .catch(function () { /* feed unavailable: section stays hidden */ });
+  })();
+
   /* ---------- Live banner: shows while streaming on Twitch (from decapi.me) ---------- */
   (function () {
     // ?live=channelname previews the banner with a channel that's live right now.
@@ -268,41 +323,6 @@
     setInterval(check, 2 * 60 * 1000);   // check again every 2 minutes
   })();
 
-  /* ---------- Instagram posts (from Behold) ---------- */
-  const INSTAGRAM_POST_COUNT = 3;
-
-  function shortCaption(text, max) {
-    const first = (text || "").split(/\n/)[0].trim();
-    if (first.length <= max) return first;
-    return first.slice(0, first.lastIndexOf(" ", max)).replace(/[\s,.;:]+$/, "") + "\u2026";
-  }
-
-  fetch(INSTAGRAM_FEED_URL)
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (feed) {
-      const posts = (feed.posts || []).filter(function (p) { return p.sizes && p.sizes.medium; })
-        .slice(0, INSTAGRAM_POST_COUNT);
-      if (!posts.length) return;
-      const list = document.getElementById("insta-posts");
-      posts.forEach(function (p) {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.href = p.permalink; a.target = "_blank"; a.rel = "noopener";
-        const img = document.createElement("img");
-        img.src = p.sizes.medium.mediaUrl; img.loading = "lazy"; img.width = 700; img.height = 700;
-        const cap = shortCaption(p.prunedCaption || p.caption, 110);
-        img.alt = cap || "Instagram post";
-        const meta = document.createElement("div"); meta.className = "meta";
-        const time = document.createElement("time");
-        const d = new Date(p.timestamp);
-        time.dateTime = p.timestamp;
-        time.textContent = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-        const pc = document.createElement("p"); pc.className = "cap"; pc.textContent = cap;
-        meta.append(time, pc); a.append(img, meta); li.append(a); list.append(li);
-      });
-      document.getElementById("instagram").hidden = false;
-    })
-    .catch(function () { /* feed unavailable: section stays hidden */ });
 </script>
 <script data-goatcounter="https://brettrb.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

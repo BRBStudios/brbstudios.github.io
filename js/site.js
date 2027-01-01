@@ -1,8 +1,8 @@
-/* BRB Studios: script shared by every page (site settings, settings menu and Christmas snow). */
+/* BRB Studios: script shared by every page (site settings, settings menu, Christmas snow and newest uploads). */
 
 /* ---------- Site settings, used by more than one page ---------- */
 // YouTube Data API key: shows the YouTube numbers on the sponsor page
-// and finds the newest upload for the home page.
+// and finds the newest uploads for the home page and the Videos page.
 const YOUTUBE_API_KEY = "AIzaSyBYs0PzPfaGaTWhGdtZ2HECPbcTz6_G7pg";
 const YOUTUBE_CHANNEL_ID = "UCkdfyncbicFx46esHVquq9w";   // @BrettRB main channel
 const INSTAGRAM_FEED_URL = "https://feeds.behold.so/jq90YEpsYm4bdqMCu7Df";
@@ -195,3 +195,80 @@ const TWITCH_USERNAME = "brettrb";
   addEventListener("resize", function () { size(); if (on && still) draw(); });
   size(); apply();
 })();
+
+/* ---------- Newest uploads, used by the home page and the Videos page ---------- */
+// Uploads this short or shorter are skipped, so Shorts don't show up.
+const MIN_VIDEO_SECONDS = 180;
+
+// "PT1H2M3S" -> 3723
+function seconds(iso) {
+  const m = (iso || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+}
+
+// 3723 -> "1:02:03"
+function clock(s) {
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, "0");
+  return h ? h + ":" + String(m).padStart(2, "0") + ":" + sec : m + ":" + sec;
+}
+
+function shortDate(iso) {
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+// The newest full-length uploads on the main channel, newest first (Shorts skipped).
+// Each one: { id, title, published, seconds, thumb }. An empty list if YouTube can't be reached.
+function recentUploads() {
+  if (!YOUTUBE_API_KEY) return Promise.resolve([]);
+  const api = "https://www.googleapis.com/youtube/v3/";
+  const uploads = "UU" + YOUTUBE_CHANNEL_ID.slice(2);   // the channel's uploads playlist
+  return fetch(api + "playlistItems?part=contentDetails&maxResults=25&playlistId=" + uploads + "&key=" + YOUTUBE_API_KEY)
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) {
+      const ids = (data.items || []).map(function (i) { return i.contentDetails.videoId; });
+      if (!ids.length) return [];
+      return fetch(api + "videos?part=snippet,contentDetails,status&id=" + ids.join(",") + "&key=" + YOUTUBE_API_KEY)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (vids) {
+          const byId = {};
+          (vids.items || []).forEach(function (v) {
+            const s = seconds(v.contentDetails.duration);
+            if (!v.status.embeddable || s <= MIN_VIDEO_SECONDS) return;
+            const t = v.snippet.thumbnails || {};
+            byId[v.id] = {
+              id: v.id, title: v.snippet.title, published: v.snippet.publishedAt, seconds: s,
+              thumb: (t.high || t.medium || t.default || {}).url
+            };
+          });
+          return ids.map(function (id) { return byId[id]; }).filter(Boolean);
+        });
+    })
+    .catch(function () { return []; });
+}
+
+// Video cards. Titles come from YouTube, so they're set as text, never as HTML.
+function showCards(videos) {
+  if (!videos.length) return;
+  const list = document.getElementById("video-list");
+  videos.forEach(function (v) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id);
+    a.target = "_blank"; a.rel = "noopener";
+
+    const thumb = document.createElement("div"); thumb.className = "thumb";
+    const img = document.createElement("img");
+    img.src = v.thumb || ""; img.alt = ""; img.loading = "lazy"; img.width = 480; img.height = 270;
+    const len = document.createElement("span"); len.className = "len"; len.textContent = clock(v.seconds);
+    thumb.append(img, len);
+
+    const meta = document.createElement("div"); meta.className = "meta";
+    const time = document.createElement("time");
+    time.dateTime = v.published; time.textContent = shortDate(v.published);
+    const title = document.createElement("p"); title.className = "title"; title.textContent = v.title;
+    meta.append(time, title);
+
+    a.append(thumb, meta); li.append(a); list.append(li);
+  });
+  document.getElementById("videos").hidden = false;
+}
