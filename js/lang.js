@@ -102,6 +102,9 @@ function translatePage() {
       });
     });
 
+    // GoatCounter keeps getting the English page title, so its page list stays in one language
+    window.goatcounter = Object.assign(window.goatcounter || {}, { title: document.title });
+
     // "Recent videos | BRB Studios": the part before the line
     document.title = document.title.split(" | ").map(function (s) { return tr(s); }).join(" | ");
   }
