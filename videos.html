@@ -13,6 +13,7 @@
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   })();
 </script>
+<script src="js/lang.js?v=1"></script>
 <title>Recent videos | BRB Studios</title>
 <meta name="description" content="The newest uploads from the BrettRB main channel.">
 <meta property="og:title" content="Recent videos | BrettRB">
@@ -32,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/site.css?v=6">
 </head>
 
 <body>
@@ -59,6 +60,18 @@
           <button type="button" data-theme-choice="dark">Dark</button>
         </div>
       </fieldset>
+      <fieldset>
+        <legend id="lang-legend">Language</legend>
+        <select id="lang-choice" aria-labelledby="lang-legend">
+          <option value="system">System</option>
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="zh" lang="zh">中文</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="ar" lang="ar">العربية</option>
+          <option value="hy" lang="hy">Հայերեն</option>
+        </select>
+      </fieldset>
       <fieldset id="snow-setting" hidden>
         <legend>Snow</legend>
         <div class="seg seg-2">
@@ -76,7 +89,7 @@
   <!-- Newest upload: plays automatically, then carries on through the next ones -->
   <section class="wrap hero">
     <div>
-      <h1>Recent videos</h1>
+      <h1 class="title-fit">Recent videos</h1>
       <p>The newest upload from the main channel is playing. The next few are below, and there's a new one every day.</p>
       <p class="comment" id="latest-date">// newest upload</p>
       <div class="hero-actions">
@@ -119,7 +132,7 @@
   </dl>
 </footer>
 
-<script src="js/site.js?v=3"></script>
+<script src="js/site.js?v=4"></script>
 <script>
   /* ---------- Settings ---------- */
 
@@ -128,7 +141,7 @@
 
   recentUploads().then(function (recent) {
     const player = document.getElementById("latest");
-    const opts = "autoplay=1&mute=1&playsinline=1&rel=0";
+    const opts = "autoplay=1&mute=1&playsinline=1&rel=0&hl=" + LANG;
     if (!recent.length) {
       // YouTube's API couldn't be reached: play the channel's uploads list instead.
       player.src = "https://www.youtube.com/embed/videoseries?list=UU" + YOUTUBE_CHANNEL_ID.slice(2) + "&" + opts;
@@ -141,8 +154,8 @@
     if (more.length) src += "&playlist=" + [latest].concat(more).map(function (v) { return v.id; }).join(",");
     player.src = src;
 
-    document.getElementById("latest-date").textContent = "// uploaded " + shortDate(latest.published);
-    document.getElementById("latest-title").textContent = "Now playing: " + latest.title + ". It starts muted, so unmute in the player for sound.";
+    document.getElementById("latest-date").textContent = tr("// uploaded {date}", { date: shortDate(latest.published) });
+    document.getElementById("latest-title").textContent = tr("Now playing: {title}. It starts muted, so unmute in the player for sound.", { title: latest.title });
     showCards(more);
   });
 </script>

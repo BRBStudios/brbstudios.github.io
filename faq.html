@@ -13,6 +13,7 @@
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   })();
 </script>
+<script src="js/lang.js?v=1"></script>
 <title>FAQ | BRB Studios</title>
 <meta name="description" content="Answers to the questions BrettRB gets asked most on stream.">
 <meta property="og:title" content="BrettRB FAQ">
@@ -32,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/site.css?v=6">
 </head>
 
 <body>
@@ -58,6 +59,18 @@
           <button type="button" data-theme-choice="light">Light</button>
           <button type="button" data-theme-choice="dark">Dark</button>
         </div>
+      </fieldset>
+      <fieldset>
+        <legend id="lang-legend">Language</legend>
+        <select id="lang-choice" aria-labelledby="lang-legend">
+          <option value="system">System</option>
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="zh" lang="zh">中文</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="ar" lang="ar">العربية</option>
+          <option value="hy" lang="hy">Հայերեն</option>
+        </select>
       </fieldset>
       <fieldset id="snow-setting" hidden>
         <legend>Snow</legend>
@@ -156,7 +169,7 @@
   </dl>
 </footer>
 
-<script src="js/site.js?v=3"></script>
+<script src="js/site.js?v=4"></script>
 <script data-goatcounter="https://brettrb.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

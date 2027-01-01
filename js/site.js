@@ -9,6 +9,46 @@ const INSTAGRAM_FEED_URL = "https://feeds.behold.so/jq90YEpsYm4bdqMCu7Df";
 // Twitch username: the home page shows a "Live now" banner while this channel is streaming.
 const TWITCH_USERNAME = "brettrb";
 
+/* ---------- Language: swaps the text, runs the picker in the settings menu, and counts languages ---------- */
+// The languages themselves are set up in js/lang.js.
+translatePage();
+
+(function () {
+  const pick = document.getElementById("lang-choice");
+  pick.options[0].textContent = tr("System");
+  let fromLink = null;
+  try { fromLink = sessionStorage.getItem("brb-lang-link"); } catch (e) {}
+  pick.value = LANGUAGES[fromLink] ? fromLink : LANGUAGES[languageChoice] ? languageChoice : "system";
+  pick.addEventListener("change", function () {
+    try {
+      localStorage.setItem("brb-lang", pick.value);
+      sessionStorage.removeItem("brb-lang-link");
+      sessionStorage.setItem("brb-lang-picked", "1");
+    } catch (e) {}
+    location.reload();
+  });
+
+  // GoatCounter events: "language-es" once per visit for the language the site is shown in,
+  // and "language-picked-es" when someone chooses it in the settings menu.
+  const events = [];
+  try {
+    if (sessionStorage.getItem("brb-lang-counted") !== LANG) events.push(["language-" + LANG, "Site shown in " + LANG]);
+    if (sessionStorage.getItem("brb-lang-picked")) events.push(["language-picked-" + LANG, "Language picked: " + LANG]);
+  } catch (e) {}
+  if (!events.length) return;
+  let tries = 0;
+  const wait = setInterval(function () {   // GoatCounter's own script loads a little later
+    if (window.goatcounter && window.goatcounter.count) {
+      clearInterval(wait);
+      events.forEach(function (ev) { window.goatcounter.count({ path: ev[0], title: ev[1], event: true }); });
+      try {
+        sessionStorage.setItem("brb-lang-counted", LANG);
+        sessionStorage.removeItem("brb-lang-picked");
+      } catch (e) {}
+    } else if (++tries > 60) clearInterval(wait);
+  }, 500);
+})();
+
 /* ---------- Settings menu: light / dark / system ---------- */
 (function () {
   const menu = document.getElementById("settings");
@@ -70,7 +110,7 @@ const TWITCH_USERNAME = "brettrb";
     '</svg>';
   // Sized here as well as in site.css, so a browser still holding an older
   // site.css draws it next to the title too, not as a big picture underneath.
-  orbit.style.cssText = "width:0.95em;height:0.64em;margin-left:0.22em;vertical-align:baseline";
+  orbit.style.cssText = "width:0.95em;height:0.64em;margin-inline-start:0.22em;vertical-align:baseline";
   orbit.firstChild.style.cssText = "display:block;width:100%;height:100%;overflow:visible";
 
   // Keep the orbit on the same line as the title's last word.
@@ -213,7 +253,7 @@ function clock(s) {
 }
 
 function shortDate(iso) {
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return new Date(iso).toLocaleDateString(pageLocale(), { month: "short", day: "numeric", year: "numeric" });
 }
 
 // The newest full-length uploads on the main channel, newest first (Shorts skipped).
@@ -265,7 +305,7 @@ function showCards(videos) {
     const meta = document.createElement("div"); meta.className = "meta";
     const time = document.createElement("time");
     time.dateTime = v.published; time.textContent = shortDate(v.published);
-    const title = document.createElement("p"); title.className = "title"; title.textContent = v.title;
+    const title = document.createElement("p"); title.className = "title"; title.textContent = v.title; title.dir = "auto";
     meta.append(time, title);
 
     a.append(thumb, meta); li.append(a); list.append(li);

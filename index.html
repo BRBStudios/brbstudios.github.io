@@ -13,6 +13,7 @@
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   })();
 </script>
+<script src="js/lang.js?v=1"></script>
 <title>BRB Studios | BrettRB</title>
 <meta name="google-site-verification" content="7qx9MKZ6eU_lgFvBvGgmza67A_Cjak-3tquJlWyOW-g">
 <meta name="description" content="BrettRB: gaming videos, streams, clips and vlogs from an engineering student who also writes code. All channels and socials in one place.">
@@ -33,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/site.css?v=6">
 </head>
 
 <body>
@@ -60,6 +61,18 @@
           <button type="button" data-theme-choice="dark">Dark</button>
         </div>
       </fieldset>
+      <fieldset>
+        <legend id="lang-legend">Language</legend>
+        <select id="lang-choice" aria-labelledby="lang-legend">
+          <option value="system">System</option>
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="zh" lang="zh">中文</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="ar" lang="ar">العربية</option>
+          <option value="hy" lang="hy">Հայերեն</option>
+        </select>
+      </fieldset>
       <fieldset id="snow-setting" hidden>
         <legend>Snow</legend>
         <div class="seg seg-2">
@@ -78,7 +91,7 @@
   <section class="wrap live" id="live" hidden>
     <a class="live-bar" id="live-link" href="https://www.twitch.tv/brettrb" target="_blank" rel="noopener">
       <span class="rec" aria-hidden="true"></span>
-      <span class="live-text"><b>Live now on Twitch</b><span id="live-what"></span></span>
+      <span class="live-text"><b>Live now on Twitch</b><span id="live-what" dir="auto"></span></span>
       <span class="live-go">Watch the stream</span>
     </a>
   </section>
@@ -128,7 +141,7 @@
       <img id="insta-img" alt="" width="700" height="700">
       <span class="meta">
         <time id="insta-date"></time>
-        <span class="cap" id="insta-cap"></span>
+        <span class="cap" id="insta-cap" dir="auto"></span>
         <span class="go">View on Instagram</span>
       </span>
     </a>
@@ -203,7 +216,7 @@
   </dl>
 </footer>
 
-<script src="js/site.js?v=3"></script>
+<script src="js/site.js?v=4"></script>
 <script>
   /* ---------- Settings ---------- */
 
@@ -239,7 +252,7 @@
 
   // Plays the first video, then the rest in order, then loops.
   function showVideos(order) {
-    let src = "https://www.youtube.com/embed/" + order[0] + "?autoplay=1&mute=1&playsinline=1&rel=0";
+    let src = "https://www.youtube.com/embed/" + order[0] + "?autoplay=1&mute=1&playsinline=1&rel=0&hl=" + LANG;
     // The first video has to lead the playlist too, or YouTube skips it.
     if (order.length > 1) src += "&loop=1&playlist=" + order.join(",");
     const player = document.getElementById("featured");
@@ -280,12 +293,12 @@
         const cap = shortCaption(post.prunedCaption || post.caption, 220);
         const img = document.getElementById("insta-img");
         img.src = post.sizes.medium.mediaUrl;
-        img.alt = cap ? "" : "Instagram post";   // the caption next to it already describes it
+        img.alt = cap ? "" : tr("Instagram post");   // the caption next to it already describes it
         document.getElementById("insta-link").href = post.permalink;
         document.getElementById("insta-cap").textContent = cap;
         const time = document.getElementById("insta-date");
         time.dateTime = date.toISOString();
-        time.textContent = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        time.textContent = date.toLocaleDateString(pageLocale(), { month: "short", day: "numeric", year: "numeric" });
         document.getElementById("instagram").hidden = false;
       })
       .catch(function () { /* feed unavailable: section stays hidden */ });
@@ -315,7 +328,7 @@
         Promise.all([get("title"), get("game")]).then(function (r) {
           const title = clean(r[0]), game = clean(r[1]);
           document.getElementById("live-what").textContent =
-            [title, game ? "Playing " + game : ""].filter(Boolean).join(" · ");
+            [title, game ? tr("Playing {game}", { game: game }) : ""].filter(Boolean).join(" · ");
         });
       });
     }
