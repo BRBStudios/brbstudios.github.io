@@ -22,6 +22,7 @@
 <meta property="og:type" content="website">
 <!-- Link previews (Discord, X, iMessage...). Update these addresses if the site moves to a custom domain. -->
 <meta property="og:url" content="https://brbstudios.github.io/">
+<link rel="canonical" href="https://brbstudios.github.io/">
 <meta property="og:image" content="https://brbstudios.github.io/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -115,7 +116,6 @@
       <div class="screen">
         <iframe id="featured"
           title="Featured video from the BrettRB main channel"
-          src="https://www.youtube.com/embed/enDnooRjxOg?autoplay=1&mute=1&playsinline=1&rel=0"
           referrerpolicy="strict-origin-when-cross-origin"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowfullscreen></iframe>
@@ -256,15 +256,34 @@
     // The first video has to lead the playlist too, or YouTube skips it.
     if (order.length > 1) src += "&loop=1&playlist=" + order.join(",");
     const player = document.getElementById("featured");
-    if (player.src !== src) player.src = src;
+    player.src = src;
   }
 
   featuredVideos().then(function (order) {
     showVideos(order.length ? order : [FALLBACK_VIDEO_ID]);
   });
 
+  /* ---------- Links to a section, like index.html#channels ---------- */
+  // Sections that show up late (latest videos, Instagram, live banner) push the rest of the page down.
+  // This puts the linked section back in view, unless the visitor has already moved on.
+  const holdPlace = (function () {
+    const HOLD_MS = 10000;   // after this long, never move the page
+    const nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    // On a reload or Back, the browser returns to where the visitor was, so leave that alone.
+    let holding = !nav || nav.type === "navigate";
+    let since = Date.now();
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (name) {
+      addEventListener(name, function () { holding = false; }, { passive: true });
+    });
+    addEventListener("hashchange", function () { holding = true; since = Date.now(); });
+    return function () {
+      const target = document.getElementById(location.hash.slice(1));
+      if (holding && target && Date.now() - since < HOLD_MS) target.scrollIntoView({ behavior: "instant" });
+    };
+  })();
+
   /* ---------- Latest videos: the newest uploads, under the player ---------- */
-  recentUploads().then(function (recent) { showCards(recent.slice(0, 4)); });
+  recentUploads().then(function (recent) { showCards(recent.slice(0, 4)); holdPlace(); });
 
   /* ---------- New Instagram post (from Behold): shows for a week, then goes away ---------- */
   (function () {
@@ -300,6 +319,7 @@
         time.dateTime = date.toISOString();
         time.textContent = date.toLocaleDateString(pageLocale(), { month: "short", day: "numeric", year: "numeric" });
         document.getElementById("instagram").hidden = false;
+        holdPlace();
       })
       .catch(function () { /* feed unavailable: section stays hidden */ });
   })();
@@ -316,14 +336,17 @@
         .then(function (r) { return r.ok ? r.text() : ""; })
         .catch(function () { return ""; });
     }
-    // Error replies ("User not found", "is offline", ...) are never shown.
-    function clean(text) { return text && !/not found|offline|error/i.test(text) ? text.trim() : ""; }
+    // decapi.me's own error replies are never shown. Only the start is checked, so a stream
+    // title that happens to say "error" or "offline" still shows.
+    function clean(text) { return /^\s*(user not found:|\[error)/i.test(text) ? "" : text.trim(); }
 
     function check() {
       get("uptime").then(function (uptime) {
         // Live replies are an uptime like "1 hour, 52 minutes"
-        const live = /\d/.test(uptime) && clean(uptime) !== "";
+        const live = /^\s*\d+ (week|day|hour|minute|second)s?\b/.test(uptime);
+        const appeared = live && banner.hidden;
         banner.hidden = !live;
+        if (appeared) holdPlace();
         if (!live) return;
         Promise.all([get("title"), get("game")]).then(function (r) {
           const title = clean(r[0]), game = clean(r[1]);
