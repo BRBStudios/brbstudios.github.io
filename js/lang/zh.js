@@ -18,6 +18,8 @@ TRANSLATIONS = {
 
   "Drawn by": "绘制",
   "Sheet": "图纸",
+  "Ref.": "参考",
+  "Colossians 3:23": "歌罗西书 3:23",
   "1 of 5": "第 1 页，共 5 页",
   "2 of 5": "第 2 页，共 5 页",
   "3 of 5": "第 3 页，共 5 页",
@@ -152,6 +154,8 @@ TRANSLATIONS = {
   "RØDE PodMic with a FIFINE audio interface": "RØDE PodMic，搭配 FIFINE 音频接口",
   "Sony ZV-1F through a UGREEN capture card": "Sony ZV-1F，通过 UGREEN 采集卡连接",
   "Nintendo Switch 2 through a UGREEN capture card": "Nintendo Switch 2，通过 UGREEN 采集卡连接",
+  "What's your favorite Bible verse?": "你最喜欢的圣经经文是哪一节？",
+  "Colossians 3:23: “Whatever you do, work heartily, as for the Lord and not for men” (ESV). I found it in high school, when I was doing a lot of different things and didn't really know why, other than to stress myself out.": "歌罗西书 3:23：“无论做什么，都要从心里做，像是给主做的，不是给人做的”（和合本）。我是在高中时发现这节经文的，那时我同时在做很多不同的事，却不太清楚为什么要做，只是把自己弄得压力很大。",
   "Can I play games with you?": "我可以和你一起玩游戏吗？",
   "Yes! <1>Join the Discord</1> to get announcements when I host community games and events.": "可以！<1>加入 Discord</1>，我举办社区游戏和活动时会在那里发公告。",
   "Back to the home page": "返回首页",

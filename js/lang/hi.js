@@ -18,6 +18,8 @@ TRANSLATIONS = {
 
   "Drawn by": "ड्रॉइंग",
   "Sheet": "शीट",
+  "Ref.": "संदर्भ",
+  "Colossians 3:23": "कुलुस्सियों 3:23",
   "1 of 5": "5 में से 1",
   "2 of 5": "5 में से 2",
   "3 of 5": "5 में से 3",
@@ -152,6 +154,8 @@ TRANSLATIONS = {
   "RØDE PodMic with a FIFINE audio interface": "RØDE PodMic, FIFINE ऑडियो इंटरफ़ेस के साथ",
   "Sony ZV-1F through a UGREEN capture card": "Sony ZV-1F, UGREEN कैप्चर कार्ड के ज़रिए",
   "Nintendo Switch 2 through a UGREEN capture card": "Nintendo Switch 2, UGREEN कैप्चर कार्ड के ज़रिए",
+  "What's your favorite Bible verse?": "बाइबल का आपका पसंदीदा वचन कौन सा है?",
+  "Colossians 3:23: “Whatever you do, work heartily, as for the Lord and not for men” (ESV). I found it in high school, when I was doing a lot of different things and didn't really know why, other than to stress myself out.": "कुलुस्सियों 3:23: “जो कुछ तुम करते हो, तन मन से करो, यह समझकर कि मनुष्यों के लिये नहीं परन्तु प्रभु के लिये करते हो” (Hindi O.V.)। यह मुझे हाई स्कूल में मिला, जब मैं बहुत सी अलग-अलग चीज़ें कर रहा था और ठीक से पता नहीं था कि क्यों, सिवाय खुद को तनाव देने के।",
   "Can I play games with you?": "क्या आपके साथ गेम खेलना मुमकिन है?",
   "Yes! <1>Join the Discord</1> to get announcements when I host community games and events.": "हाँ! कम्युनिटी गेम और इवेंट की घोषणाएँ पाने के लिए <1>Discord से जुड़ें</1>।",
   "Back to the home page": "होम पेज पर वापस जाएँ",

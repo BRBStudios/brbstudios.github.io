@@ -18,6 +18,8 @@ TRANSLATIONS = {
 
   "Drawn by": "Dibujado por",
   "Sheet": "Hoja",
+  "Ref.": "Ref.",
+  "Colossians 3:23": "Colosenses 3:23",
   "1 of 5": "1 de 5",
   "2 of 5": "2 de 5",
   "3 of 5": "3 de 5",
@@ -152,6 +154,8 @@ TRANSLATIONS = {
   "RØDE PodMic with a FIFINE audio interface": "RØDE PodMic con una interfaz de audio FIFINE",
   "Sony ZV-1F through a UGREEN capture card": "Sony ZV-1F con una capturadora UGREEN",
   "Nintendo Switch 2 through a UGREEN capture card": "Nintendo Switch 2 con una capturadora UGREEN",
+  "What's your favorite Bible verse?": "¿Cuál es tu versículo favorito de la Biblia?",
+  "Colossians 3:23: “Whatever you do, work heartily, as for the Lord and not for men” (ESV). I found it in high school, when I was doing a lot of different things and didn't really know why, other than to stress myself out.": "Colosenses 3:23: «Y todo lo que hagáis, hacedlo de corazón, como para el Señor y no para los hombres» (RVR1960). Lo encontré en la secundaria, cuando hacía muchas cosas distintas y no sabía muy bien por qué, aparte de para estresarme.",
   "Can I play games with you?": "¿Puedo jugar contigo?",
   "Yes! <1>Join the Discord</1> to get announcements when I host community games and events.": "¡Sí! <1>Únete al Discord</1> para enterarte cuando organice partidas y eventos con la comunidad.",
   "Back to the home page": "Volver a la página principal",

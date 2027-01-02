@@ -18,6 +18,8 @@ TRANSLATIONS = {
 
   "Drawn by": "Գծագրեց",
   "Sheet": "Թերթ",
+  "Ref.": "Հղում",
+  "Colossians 3:23": "Կողոսացիներին 3:23",
   "1 of 5": "1՝ 5-ից",
   "2 of 5": "2՝ 5-ից",
   "3 of 5": "3՝ 5-ից",
@@ -152,6 +154,8 @@ TRANSLATIONS = {
   "RØDE PodMic with a FIFINE audio interface": "RØDE PodMic՝ FIFINE աուդիո ինտերֆեյսով",
   "Sony ZV-1F through a UGREEN capture card": "Sony ZV-1F՝ UGREEN տեսագրման քարտով",
   "Nintendo Switch 2 through a UGREEN capture card": "Nintendo Switch 2՝ UGREEN տեսագրման քարտով",
+  "What's your favorite Bible verse?": "Ո՞րն է քո սիրելի համարը Աստվածաշնչից։",
+  "Colossians 3:23: “Whatever you do, work heartily, as for the Lord and not for men” (ESV). I found it in high school, when I was doing a lot of different things and didn't really know why, other than to stress myself out.": "Կողոսացիներին 3:23. «Ինչ էլ որ անեք, սրտա՛նց արեք, ինչպես կանեիք Տիրոջ և ոչ թե մարդկանց համար» (ՆՎԱԱ)։ Այն գտա ավագ դպրոցում, երբ շատ տարբեր բաներ էի անում և իրականում չգիտեի, թե ինչու, բացի ինքս ինձ լարելուց։",
   "Can I play games with you?": "Կարո՞ղ եմ խաղալ քեզ հետ։",
   "Yes! <1>Join the Discord</1> to get announcements when I host community games and events.": "Այո՛։ <1>Միացիր Discord-ին</1>՝ իմանալու համար, թե երբ եմ կազմակերպում համայնքային խաղեր և միջոցառումներ։",
   "Back to the home page": "Վերադառնալ գլխավոր էջ",

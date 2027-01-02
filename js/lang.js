@@ -6,7 +6,7 @@
 
 // Language code -> its own name, as listed in the settings menu
 const LANGUAGES = { en: "English", es: "Español", zh: "中文", hi: "हिन्दी", ar: "العربية", hy: "Հայերեն" };
-const LANG_VERSION = 2;   // raise this after changing a file in js/lang/, so browsers fetch the new one
+const LANG_VERSION = 3;   // raise this after changing a file in js/lang/, so browsers fetch the new one
 var TRANSLATIONS = null;  // filled in by js/lang/<code>.js
 
 // The visitor's pick from the settings menu, or "system"

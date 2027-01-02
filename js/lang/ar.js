@@ -18,6 +18,8 @@ TRANSLATIONS = {
 
   "Drawn by": "رسم",
   "Sheet": "ورقة",
+  "Ref.": "مرجع",
+  "Colossians 3:23": "كولوسي 3:23",
   "1 of 5": "1 من 5",
   "2 of 5": "2 من 5",
   "3 of 5": "3 من 5",
@@ -152,6 +154,8 @@ TRANSLATIONS = {
   "RØDE PodMic with a FIFINE audio interface": "RØDE PodMic مع واجهة صوت FIFINE",
   "Sony ZV-1F through a UGREEN capture card": "Sony ZV-1F عبر بطاقة التقاط UGREEN",
   "Nintendo Switch 2 through a UGREEN capture card": "Nintendo Switch 2 عبر بطاقة التقاط UGREEN",
+  "What's your favorite Bible verse?": "ما آيتك المفضلة في الكتاب المقدس؟",
+  "Colossians 3:23: “Whatever you do, work heartily, as for the Lord and not for men” (ESV). I found it in high school, when I was doing a lot of different things and didn't really know why, other than to stress myself out.": "كولوسي 3:23: «وَكُلُّ مَا فَعَلْتُمْ، فَاعْمَلُوا مِنَ الْقَلْبِ، كَمَا لِلرَّبِّ لَيْسَ لِلنَّاسِ» (فان دايك). وجدتها في المرحلة الثانوية، حين كنت أفعل أشياء كثيرة مختلفة ولا أعرف حقًا لماذا، سوى أنني كنت أُرهق نفسي.",
   "Can I play games with you?": "هل يمكنني اللعب معك؟",
   "Yes! <1>Join the Discord</1> to get announcements when I host community games and events.": "نعم! <1>انضم إلى Discord</1> لتصلك الإعلانات عندما أنظم ألعابًا وفعاليات للمجتمع.",
   "Back to the home page": "العودة إلى الصفحة الرئيسية",
