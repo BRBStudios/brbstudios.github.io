@@ -448,6 +448,43 @@ dl { margin: 0; }
   .stat { border-inline-start: 0; margin-inline-start: 0; border-top: var(--hair); margin-top: -1px; }
 }
 
+/* ---------- Pages & Popcorn page ---------- */
+.shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px; }
+.shelf[hidden], .shelf-empty[hidden] { display: none; }
+.shelf a {
+  display: flex; flex-direction: column; height: 100%; text-decoration: none;
+  background: var(--white); border: var(--line); border-radius: 6px; overflow: hidden;
+}
+.shelf .cover { border-bottom: var(--line); }
+.shelf .cover, .now-reading .cover { display: block; aspect-ratio: 2 / 3; background: var(--grid-minor); overflow: hidden; }
+.shelf .cover img, .now-reading .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shelf .meta { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 18px; }
+.shelf .title { font-weight: 600; font-size: 0.98rem; line-height: 1.35; overflow-wrap: anywhere; }
+.shelf a:hover .title, .now-reading:hover .title { text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 3px; }
+.shelf .by, .now-reading .by { color: var(--ink-soft); font-size: 0.9rem; }
+.shelf time { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-soft); }
+.shelf .note {
+  margin-top: 6px; font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+}
+.stars { color: var(--signal); letter-spacing: 0.08em; line-height: 1.3; }
+.shelf-empty { margin: 0; }
+.shelf-more { margin: 36px 0 0; }
+.now-reading {
+  display: grid; grid-template-columns: 150px minmax(0, 1fr); max-width: 560px; margin-bottom: 36px; text-decoration: none;
+  background: var(--white); border: var(--line); border-radius: 6px; overflow: hidden;
+}
+.now-reading .cover { border-inline-end: var(--line); }
+.now-reading .meta { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 20px 28px; }
+.now-reading .label { font-weight: 600; font-size: 0.9rem; color: var(--signal); }
+.now-reading .title { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .now-reading { grid-template-columns: 110px minmax(0, 1fr); }
+  .now-reading .meta { padding: 16px 18px; }
+  .now-reading .title { font-size: 1.3rem; }
+}
+
 /* ---------- Other languages (see js/lang.js) ---------- */
 /* The site's own fonts come first, so BrettRB and other Latin text looks the same everywhere */
 html[lang="zh-Hans"] {
@@ -479,5 +516,5 @@ html:is([lang="hi"], [lang="hy"]) :is(.page-head, .faq-head) h1 { font-size: cla
 html[lang="hy"] .title-fit { font-size: clamp(1.75rem, 3.5vw, 2.8rem); }
 /* Right to left: names like @brettrb still read left to right */
 [dir="rtl"] .handle { direction: ltr; unicode-bidi: isolate; text-align: right; }
-[dir="rtl"] .title { text-align: right; }
+[dir="rtl"] :is(.title, .by, .stars, .note, .label) { text-align: right; }
 [dir="rtl"] .mail { direction: ltr; unicode-bidi: isolate; }

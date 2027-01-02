@@ -1,0 +1,35 @@
+# Keeps a copy of the public Letterboxd feed in the "feeds" branch for pages-and-popcorn.html.
+# Runs every 3 hours, and only saves when something changed. It never touches the main branch.
+name: Letterboxd feed
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/letterboxd.yml]
+permissions:
+  contents: write
+concurrency: letterboxd-feed
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the feed and save it if it changed
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir feeds && cd feeds
+          curl -fsSL --retry 3 --max-time 30 -A "feed-reader" -o letterboxd.xml https://letterboxd.com/brettrb/rss/
+          grep -q "</rss>" letterboxd.xml
+          repo="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone -q --depth 1 --branch feeds "$repo" ../saved && cmp -s letterboxd.xml ../saved/letterboxd.xml; then
+            echo "Nothing new"; exit 0
+          fi
+          git init -q -b feeds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add letterboxd.xml
+          git commit -q -m "Letterboxd feed"
+          git push -q --force "$repo" feeds

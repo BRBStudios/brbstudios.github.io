@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Pick the theme before the page paints: saved choice first, otherwise the device setting.
+  (function () {
+    var choice = "system";
+    try { choice = localStorage.getItem("brb-theme") || "system"; } catch (e) {}
+    var dark = choice === "dark" ||
+      (choice !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  })();
+</script>
+<script src="js/lang.js?v=3"></script>
+<title>Pages &amp; Popcorn | BRB Studios</title>
+<meta name="description" content="The books BrettRB is reading and the films he is watching, with ratings.">
+<meta property="og:title" content="Pages &amp; Popcorn | BrettRB">
+<meta property="og:description" content="The books BrettRB is reading and the films he is watching, with ratings.">
+<meta property="og:type" content="website">
+<!-- Link previews (Discord, X, iMessage...). Update these addresses if the site moves to a custom domain. -->
+<meta property="og:url" content="https://brbstudios.github.io/pages-and-popcorn.html">
+<link rel="canonical" href="https://brbstudios.github.io/pages-and-popcorn.html">
+<meta property="og:image" content="https://brbstudios.github.io/og-image.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BrettRB: gaming videos, streams, clips and vlogs">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="favicon.png?v=3">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/site.css?v=7">
+</head>
+
+<body>
+
+<header class="wrap topbar">
+  <a class="wordmark" href="index.html">BRB Studios</a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="index.html#channels">Channels</a>
+    <a href="index.html#socials">Socials</a>
+    <a href="videos.html">Videos</a>
+    <a href="pages-and-popcorn.html" aria-current="page">Pages & Popcorn</a>
+    <a href="sponsors.html">Sponsors</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+  <details class="settings" id="settings">
+    <summary aria-label="Settings" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </summary>
+    <div class="settings-panel">
+      <fieldset>
+        <legend>Appearance</legend>
+        <div class="seg">
+          <button type="button" data-theme-choice="system">System</button>
+          <button type="button" data-theme-choice="light">Light</button>
+          <button type="button" data-theme-choice="dark">Dark</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend id="lang-legend">Language</legend>
+        <select id="lang-choice" aria-labelledby="lang-legend">
+          <option value="system">System</option>
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="zh" lang="zh">中文</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="ar" lang="ar">العربية</option>
+          <option value="hy" lang="hy">Հայերեն</option>
+        </select>
+      </fieldset>
+      <fieldset id="snow-setting" hidden>
+        <legend>Snow</legend>
+        <div class="seg seg-2">
+          <button type="button" data-snow-choice="on">On</button>
+          <button type="button" data-snow-choice="off">Off</button>
+        </div>
+      </fieldset>
+      <!-- Add future settings here as more <fieldset> blocks -->
+    </div>
+  </details>
+</header>
+
+<main>
+  <section class="wrap page-head">
+    <h1>Pages & Popcorn</h1>
+    <p>What I'm reading and watching when I'm not recording, and how I rated it.</p>
+  </section>
+
+  <!-- Books: filled in from Goodreads. If it can't be reached, the button still works. -->
+  <section class="wrap section" id="books">
+    <h2>Pages</h2>
+    <p class="lede">The book I'm on now, and the ones I've finished.</p>
+    <div id="reading-now"></div>
+    <ul class="shelf" id="book-list" hidden></ul>
+    <p class="shelf-more"><a class="btn" href="https://www.goodreads.com/user/show/207415153" target="_blank" rel="noopener">See my bookshelf on Goodreads</a></p>
+  </section>
+
+  <!-- Films: filled in from Letterboxd. Says where to find them while the diary is empty. -->
+  <section class="wrap section" id="films">
+    <h2>Popcorn</h2>
+    <p class="lede">The latest films I reviewed on Letterboxd.</p>
+    <ul class="shelf" id="film-list" hidden></ul>
+    <p class="shelf-empty" id="film-empty">No reviews yet. The next film I review shows up here.</p>
+    <p class="shelf-more"><a class="btn" href="https://letterboxd.com/BrettRB/" target="_blank" rel="noopener">See my films on Letterboxd</a></p>
+  </section>
+</main>
+
+
+<footer class="wrap">
+  <dl class="titleblock">
+    <div style="display:flex;align-items:center"><dd class="big" style="margin:0">BRB Studios</dd></div>
+    <div><dt>Drawn by</dt><dd>BrettRB</dd></div>
+    <div><dt>Sheet</dt><dd>3 of 5</dd></div>
+  </dl>
+</footer>
+
+<script src="js/site.js?v=4"></script>
+<script>
+  /* ---------- Settings ---------- */
+  const GOODREADS_USER_ID = "207415153";
+  // A copy of the Letterboxd feed, refreshed every few hours by .github/workflows/letterboxd.yml
+  // (Letterboxd doesn't let web pages read the feed directly).
+  const LETTERBOXD_FEED_URL = "https://raw.githubusercontent.com/BRBStudios/brbstudios.github.io/feeds/letterboxd.xml";
+  const MAX_BOOKS = 12;
+  const MAX_FILMS = 12;
+
+  /* ---------- Cards, used by both lists ---------- */
+  function el(tag, className, text) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text) { e.textContent = text; e.dir = "auto"; }
+    return e;
+  }
+  function stars(rating) {
+    const e = el("span", "stars", "★".repeat(Math.floor(rating)) + ({ 0.25: "¼", 0.5: "½", 0.75: "¾" }[rating % 1] || ""));
+    e.setAttribute("role", "img");
+    e.setAttribute("aria-label", tr("{n} out of 5 stars", { n: rating }));
+    return e;
+  }
+  // item: { title, by, link, cover, rating, date, note, label }. Everything is set as text, never as HTML.
+  function card(item, className) {
+    const a = el("a", className);
+    a.href = item.link; a.target = "_blank"; a.rel = "noopener";
+    const cover = el("span", "cover");
+    if (item.cover) {
+      const img = document.createElement("img");
+      img.src = item.cover; img.alt = ""; img.loading = "lazy"; img.width = 200; img.height = 300;
+      img.onerror = function () { img.remove(); };
+      cover.append(img);
+    }
+    const meta = el("span", "meta");
+    if (item.label) meta.append(el("span", "label", item.label));
+    meta.append(el("span", "title", item.title));
+    if (item.by) meta.append(el("span", "by", item.by));
+    if (item.rating) meta.append(stars(item.rating));
+    if (item.date) meta.append(el("time", "", shortDate(item.date)));
+    if (item.note) meta.append(el("span", "note", item.note));
+    a.append(cover, meta);
+    return a;
+  }
+  function fillList(id, items) {
+    const list = document.getElementById(id);
+    items.forEach(function (item) { const li = el("li"); li.append(card(item)); list.append(li); });
+    list.hidden = !items.length;
+  }
+
+  /* ---------- Books, from Goodreads' own embed ---------- */
+  // The embed is a script, so it runs in a hidden, sealed-off frame that can't touch this page.
+  // The frame sends back only plain book details.
+  // Goodreads remembers its answer for each widget number, so each list needs its own number (0 to 9).
+  // The number also changes every day, so new books and ratings show up.
+  function goodreadsShelf(shelf, number) {
+    const id = Math.floor(Date.now() / (24 * 3600 * 1000)) * 10 + number;
+    return new Promise(function (resolve) {
+      const src = "https://www.goodreads.com/review/custom_widget/" + GOODREADS_USER_ID + ".x?num_books=50&order=d&shelf=" +
+        shelf + "&show_author=1&show_cover=1&show_rating=1&show_title=1&sort=date_read&widget_id=" + id;
+      const frame = document.createElement("iframe");
+      frame.hidden = true;
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.srcdoc = '<div id="gr_custom_widget_' + id + '"></div><script src="' + src.replace(/&/g, "&amp;") + '"><\/script><script>(' + function (id) {
+        const books = Array.from(document.querySelectorAll(".gr_custom_each_container_" + id)).map(function (b) {
+          const find = function (part, tag) { return b.querySelector(".gr_custom_" + part + "_" + id + " " + tag); };
+          const link = find("title", "a"), by = find("author", "a"), img = find("book_container", "img");
+          // The star pictures are named star_active, star_25pct, star_50pct, star_75pct or star_inactive
+          const rating = Array.from(b.querySelectorAll(".gr_custom_rating_" + id + " img")).reduce(function (sum, star) {
+            const part = star.src.match(/star_(\d+)pct/);
+            return sum + (part ? part[1] / 100 : /star_active/.test(star.src) ? 1 : 0);
+          }, 0);
+          return {
+            title: link ? link.textContent.trim() : "", link: link ? link.href.split("?")[0] : "",
+            by: by ? by.textContent.trim() : "", cover: img ? img.src : "", rating: rating
+          };
+        });
+        parent.postMessage({ books: books }, "*");
+      } + ')(' + id + ')<\/script>';
+
+      function done(books) {
+        clearTimeout(timer); removeEventListener("message", receive); frame.remove(); resolve(books);
+      }
+      function receive(e) {
+        if (e.source !== frame.contentWindow || !e.data || !Array.isArray(e.data.books)) return;
+        const seen = {};
+        done(e.data.books.filter(function (b) {
+          // The same book can be on the shelf twice, as two editions
+          if (!b.title || seen[b.title] || !/^https:\/\/www\.goodreads\.com\//.test(b.link)) return false;
+          return seen[b.title] = true;
+        }).map(function (b) {
+          // Ask for a bigger cover than the embed's thumbnail; skip Goodreads' "no photo" picture
+          const cover = /^https:\/\//.test(b.cover) && !/nophoto/.test(b.cover) ? b.cover.replace(/\._S[XY]\d+_/, "._SY400_") : "";
+          return Object.assign({}, b, { cover: cover });
+        }));
+      }
+      const timer = setTimeout(function () { done([]); }, 15000);
+      addEventListener("message", receive);
+      document.body.append(frame);
+    });
+  }
+  goodreadsShelf("currently-reading", 1).then(function (books) {
+    books.slice(0, 2).forEach(function (b) {
+      document.getElementById("reading-now").append(card(Object.assign(b, { rating: 0, label: tr("Reading now") }), "now-reading"));
+    });
+  });
+  goodreadsShelf("read", 2).then(function (books) { fillList("book-list", books.slice(0, MAX_BOOKS)); });
+
+  /* ---------- Films, from Letterboxd ---------- */
+  fetch(LETTERBOXD_FEED_URL)
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (xml) {
+      const feed = new DOMParser().parseFromString(xml, "text/xml");
+      const films = Array.from(feed.getElementsByTagName("item")).map(function (item) {
+        const get = function (name) { const n = item.getElementsByTagName(name)[0]; return n ? n.textContent.trim() : ""; };
+        const text = new DOMParser().parseFromString(get("description"), "text/html");
+        const img = text.querySelector("img");
+        const cover = img ? img.getAttribute("src") || "" : "";
+        let note = Array.from(text.querySelectorAll("p")).map(function (p) { return p.textContent.trim(); })
+          .filter(function (p) { return p && !/^Watched on /.test(p); }).join(" ");
+        if (/^This review may contain spoilers/i.test(note)) note = tr("This review has spoilers. Read it on Letterboxd.");
+        const year = get("letterboxd:filmYear");
+        const published = new Date(get("pubDate"));   // always there, even without a watched date
+        return {
+          title: get("letterboxd:filmTitle"), by: year, link: get("link"), cover: /^https:\/\//.test(cover) ? cover : "",
+          rating: parseFloat(get("letterboxd:memberRating")) || 0, date: isNaN(published) ? "" : published.toISOString(), note: note
+        };
+      }).filter(function (f) { return f.title && /^https:\/\/letterboxd\.com\//.test(f.link); });   // lists have no film title
+      films.sort(function (a, b) { return b.date < a.date ? -1 : b.date > a.date ? 1 : 0; });   // newest published first
+      fillList("film-list", films.slice(0, MAX_FILMS));
+      document.getElementById("film-empty").hidden = films.length > 0;
+    })
+    .catch(function () { /* no copy of the feed: the button still leads to Letterboxd */ });
+</script>
+
+<script data-goatcounter="https://brettrb.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
